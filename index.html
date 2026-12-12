@@ -303,7 +303,7 @@ function onlinePanel(){
     '<button class="'+(online.length?'ghost':'primary')+'" data-act="load"'+(onlineBusy?' disabled':'')+'>'+(online.length?'Cargar otras al azar':'Cargar canciones')+'</button>'+
     (onlineStatus?'<p class="hint">'+esc(onlineStatus)+'</p>':'')+
     '<details'+(/^No se pudo/.test(onlineStatus)?' open':'')+'><summary class="hint">Intermediario (solo si falla la carga)</summary>'+
-    '<div class="field" style="margin-top:10px"><input id="proxy" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://mi-proxy.usuario.workers.dev" value="'+esc(getProxy())+'" aria-label="Dirección del intermediario" style="width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px"></div></details>'+
+    '<div class="field" style="margin-top:10px"><input id="proxy" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://patient-shadow-7ed3.jabolivar4.workers.dev/" value="'+esc(getProxy())+'" aria-label="Dirección del intermediario" style="width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px"></div></details>'+
     '<p class="hint">Audio y video de <a href="https://animethemes.moe" target="_blank" rel="noopener">AnimeThemes</a>.</p>'}
 function setupHTML(){
   var pool=poolSongs(),h='';
