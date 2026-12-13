@@ -136,7 +136,7 @@ var cfg={mode:"type",clip:10,rounds:10,otype:"",medium:"audio",source:"random",u
 try{var saved=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(saved)Object.keys(cfg).forEach(function(k){if(saved[k]!==undefined)cfg[k]=saved[k]})}catch(e){}
 function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}catch(e){}}
 /* Leaderboard compartido: pega aquí la dirección de tu Worker de Cloudflare (sin / al final). Vacío = solo récords locales. */
-var LB_URL="";
+var LB_URL="https://quiz-leaderboard.jabolivar4.workers.dev/";
 var lbTab="local",gl={},glMine={};
 var view="setup",lbRounds=0,clearArm=false,lastRank=0,SC_KEY="amq_scores_v1";
 var liveCol=null,songs=[],names=[],busy=false,status="",g=null,vcache=null,runId=0,listCache={};
