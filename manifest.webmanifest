@@ -1,0 +1,17 @@
+{
+  "name": "Mi quiz de openings",
+  "short_name": "Quiz openings",
+  "description": "Adivina openings y endings de anime, solo o con amigos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11132B",
+  "theme_color": "#11132B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
