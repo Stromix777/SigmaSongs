@@ -152,7 +152,7 @@ try{var saved=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(saved)Ob
 function loadCfg(){try{var sv=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(sv)Object.keys(cfg).forEach(function(k){if(sv[k]!==undefined)cfg[k]=sv[k]})}catch(e){}}
 function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}catch(e){}}
 /* Leaderboard compartido: pega aquí la dirección de tu Worker de Cloudflare (sin / al final). Vacío = solo récords locales. */
-var LB_URL="https://quiz-server.jabolivar4.workers.dev/";
+var LB_URL="";
 var lbTab="local",gl={},glMine={};
 var view="setup",lbRounds=0,clearArm=false,lastRank=0,SC_KEY="amq_scores_v1";
 var liveCol=null,songs=[],names=[],busy=false,status="",g=null,vcache=null,runId=0,listCache={};
@@ -786,8 +786,18 @@ try{mp.id=localStorage.getItem("amq_pid")||"";if(!mp.id){mp.id="p"+Math.random()
 function mpOn(){return mp.state!=="off"}
 function mpSend(o){try{if(mp.ws&&mp.ws.readyState===1){mp.ws.send(JSON.stringify(o));return true}}catch(e){}return false}
 function newCode(){var a="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c="";for(var i=0;i<4;i++)c+=a.charAt(Math.floor(Math.random()*a.length));return c}
+/* Antes de entrar, revisa que el servidor de LB_URL responda y tenga las salas activadas. */
+function mpCheck(code,create){
+  if(!LB_URL){mp.err="Falta la dirección del servidor: en index.html pega la de quiz-server en LB_URL.";render();return}
+  var inp=$("#player");if(inp){cfg.player=inp.value.trim().slice(0,20);saveCfg()}
+  var host=LB_URL.replace(/^https?:\/\//,"");
+  mp.err="";mp.state="connecting";mp.joined=false;render();
+  tfetch(LB_URL+"/",{},8000).then(function(r){return r.json()}).then(function(j){
+    if(mp.state!=="connecting")return;
+    if(!j||!j.salas){mp.state="off";mp.err="El servidor "+host+" responde, pero no tiene las salas activadas. Revisa que LB_URL sea la dirección de quiz-server.";render();return}
+    mpConnect(code,create)})
+  .catch(function(){if(mp.state!=="connecting")return;mp.state="off";mp.err="No se pudo contactar el servidor "+host+". Revisa la dirección en LB_URL.";render()})}
 function mpConnect(code,create){
-  if(!LB_URL){mp.err="Primero configura la dirección del Worker en index.html (LB_URL).";render();return}
   var inp=$("#player");if(inp){cfg.player=inp.value.trim().slice(0,20);saveCfg()}
   mp.code=code;mp.create=create;mp.leaving=false;mp.err="";if(!mp.joined)mp.state="connecting";if(!(g&&g.mp))render();
   var url=LB_URL.replace(/^http/,"ws")+"/room/"+code+"?id="+encodeURIComponent(mp.id)+"&name="+encodeURIComponent(cfg.player||"Jugador")+(create?"&create=1":"");
@@ -799,7 +809,7 @@ function mpConnect(code,create){
     if(mp.ws!==ws)return;
     clearInterval(mp.ping);mp.ws=null;
     if(mp.leaving||mp.state==="off")return;
-    if(!mp.joined){mp.state="off";mp.err=mp.err||"No se pudo entrar a la sala. Revisa el código y la conexión.";render();return}
+    if(!mp.joined){mp.state="off";mp.err=mp.err||"El servidor respondió, pero no abrió la sala. Vuelve a publicar quiz-server con el quiz-worker.js nuevo.";render();return}
     /* Se cortó (por ejemplo, el teléfono bloqueó la pantalla): reintenta con el mismo jugador. */
     if(++mp.tries>8){mpLeave("Se perdió la conexión con la sala.");return}
     mp.state="reconnecting";mpStatus();
@@ -887,13 +897,18 @@ function mpStatus(){
 function mpLobbyHTML(){
   var top='<div class="rhead" style="grid-template-columns:auto 1fr"><button class="exit" data-act="mpleave" aria-label="Salir de la sala">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">Jugar con amigos</b></div>';
   if(mp.state==="off"||mp.state==="connecting"&&!mp.joined){
-    var wait=mp.state==="connecting";
+    var wait=mp.state==="connecting",join=mp.tab==="join";
     return '<section class="card">'+top+
+      seg("mptab",[["create","Crear sala"],["join","Unirme a una sala"]],join?"join":"create")+
       row("Nombre",'<input id="player" type="text" maxlength="20" autocomplete="nickname" placeholder="Tu nombre" aria-label="Tu nombre" value="'+esc(cfg.player)+'">')+
-      '<button class="primary" data-act="mpcreate"'+(wait?' disabled':'')+'>'+(wait?'Conectando…':'Crear sala')+'</button>'+
-      '<div class="ansrow"><input id="mpcode" class="codein" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la sala"><button class="ghost" data-act="mpjoin"'+(wait?' disabled':'')+'>Unirse</button></div>'+
-      (mp.err?'<p class="hint err">'+esc(mp.err)+'</p>':'')+
-      '<p class="hint">Una persona crea la sala y comparte el código; las demás lo escriben aquí. De 2 a 8 jugadores, cada uno en su teléfono.</p></section>'}
+      (join?
+        row("Código",'<input id="mpcode" class="codein" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" aria-label="Código de la sala" value="'+esc(mp.typed||"")+'">')+
+        '<button class="primary" data-act="mpjoin"'+(wait?' disabled':'')+'>'+(wait?'Entrando…':'Unirme')+'</button>'+
+        '<p class="hint">Escribe el código de 4 letras que te pasó quien creó la sala.</p>'
+      :
+        '<button class="primary" data-act="mpcreate"'+(wait?' disabled':'')+'>'+(wait?'Creando la sala…':'Crear sala')+'</button>'+
+        '<p class="hint">Se genera un código de 4 letras; compártelo con tus amigos. De 2 a 8 jugadores, cada uno en su teléfono.</p>')+
+      (mp.err?'<p class="hint err">'+esc(mp.err)+'</p>':'')+'</section>'}
   var chips=mp.players.filter(function(p){return p.on}).map(function(p){return '<span class="chip'+(p.id===mp.id?' me':'')+'">'+esc(p.name)+(p.id===mp.hostId?' ★':'')+'</span>'}).join("");
   var n=mp.players.filter(function(p){return p.on}).length;
   var h='<section class="card">'+top+
@@ -1012,6 +1027,7 @@ function render(){
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;
   var a=b.getAttribute("data-act");
+  if(a==="set"&&b.getAttribute("data-k")==="mptab"){var pi=$("#player");if(pi){cfg.player=pi.value.trim().slice(0,20);saveCfg()}mp.tab=b.getAttribute("data-v");mp.err="";render();return}
   if(a==="set"&&b.getAttribute("data-k")==="lbt"){lbTab=b.getAttribute("data-v");clearArm=false;render();return}
   if(a==="set"&&b.getAttribute("data-k")==="lbr"){lbRounds=Number(b.getAttribute("data-v"));clearArm=false;render();return}
   if(a==="set"){var inp=$("#user");if(inp){cfg.user=inp.value.trim()}
@@ -1019,8 +1035,8 @@ document.addEventListener("click",function(e){
     saveCfg();status="";render();if(k==="mode")maybeCatalog()}
   else if(a==="start")begin();
   else if(a==="mpopen"){mp.err="";view="mp";render()}
-  else if(a==="mpcreate")mpConnect(newCode(),true);
-  else if(a==="mpjoin"){var ci=$("#mpcode"),cv=ci?ci.value.toUpperCase().replace(/[^A-Z0-9]/g,""):"";if(cv.length<4){mp.err="Escribe el código de 4 letras de la sala.";render()}else mpConnect(cv,false)}
+  else if(a==="mpcreate")mpCheck(newCode(),true);
+  else if(a==="mpjoin"){var ci=$("#mpcode"),cv=ci?ci.value.toUpperCase().replace(/[^A-Z0-9]/g,""):"";mp.typed=cv;if(cv.length<4){mp.err="Escribe el código de 4 letras de la sala.";render()}else mpCheck(cv,false)}
   else if(a==="mpleave"){if(mpOn())mpLeave();else{view="setup";render()}}
   else if(a==="mpstart"){if(mp.host&&!busy)begin()}
   else if(a==="mpready")mpReady();
