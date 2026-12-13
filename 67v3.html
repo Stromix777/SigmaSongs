@@ -60,6 +60,21 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .prep .primary,.prep .ghost{width:100%}
 .prepnum{font-family:var(--font-display);font-weight:800;font-size:64px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
 @media (max-height:700px){.card{gap:8px;padding:12px}.seg button{min-height:38px}.wrap{gap:8px}h1{font-size:21px}body{padding-top:calc(8px + env(safe-area-inset-top,0px))}.f3 select,.row input,.row select{min-height:40px}}
+.startrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.startrow .ghost{min-height:54px;border-radius:15px}
+.mpcode{font-family:var(--font-display);font-weight:800;font-size:40px;letter-spacing:.12em;color:var(--accent);text-align:center;line-height:1}
+.codein{text-transform:uppercase;letter-spacing:.2em;font-weight:700;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.off{opacity:.45}.chip.me{border-color:var(--accent)}
+.stand{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;overflow-y:auto;max-height:34vh}
+.stand li{display:grid;grid-template-columns:22px 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);min-width:0;font-size:15px}
+.stand .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.stand .rk{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.stand .st{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stand .st.ok{color:var(--ok);font-weight:700}.stand .st.bad{color:var(--bad)}
+.stand .pt{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.stand li.me{background:var(--accent-soft);border-radius:10px;padding-inline:6px}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
 .seg button{min-height:40px;border-radius:9px;font-weight:600;font-size:15px;padding:0 4px;color:var(--muted)}
@@ -134,9 +149,10 @@ var $=function(s){return document.querySelector(s)};
 var app=$("#app"),vA=$("#vA"),vB=$("#vB"),media=vA,stage=$("#stage"),head=$("#head");
 var cfg={mode:"type",clip:10,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:""};
 try{var saved=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(saved)Object.keys(cfg).forEach(function(k){if(saved[k]!==undefined)cfg[k]=saved[k]})}catch(e){}
+function loadCfg(){try{var sv=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(sv)Object.keys(cfg).forEach(function(k){if(sv[k]!==undefined)cfg[k]=sv[k]})}catch(e){}}
 function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}catch(e){}}
 /* Leaderboard compartido: pega aquí la dirección de tu Worker de Cloudflare (sin / al final). Vacío = solo récords locales. */
-var LB_URL="https://quiz-leaderboard.jabolivar4.workers.dev/";
+var LB_URL="https://quiz-server.jabolivar4.workers.dev/";
 var lbTab="local",gl={},glMine={};
 var view="setup",lbRounds=0,clearArm=false,lastRank=0,SC_KEY="amq_scores_v1";
 var liveCol=null,songs=[],names=[],busy=false,status="",g=null,vcache=null,runId=0,listCache={};
@@ -276,7 +292,7 @@ function mapAnime(list){
     var vd=c.vids[0],aud=vd.audio&&vd.audio.link,src=cfg.medium!=="video"?[aud,vd.link].filter(Boolean):[vd.link];
     src.sort(function(x,y){return canPlay(y)-canPlay(x)});
     var slug=String(c.t.type||"")+(c.t.sequence||"");
-    out.push({title:name,aliases:(ti.english&&ti.english!==name)?ti.english:"",remote:true,sources:src,themeSlug:slug})});
+    out.push({title:name,aliases:(ti.english&&ti.english!==name)?ti.english:"",remote:true,sources:src,aud:aud||"",vid:vd.link,themeSlug:slug})});
   return out}
 function collector(){
   var seenS={},seenN={},S=[],N=[];
@@ -485,6 +501,7 @@ function begin(){
     render()})}
 function gotSongs(res){
   if(!g||g.phase!=="prep")return;
+  if(mpOn()&&mp.host&&!g.mp){busy=false;g.loading=false;mpPublish(res);return}
   songs=res.songs;names=res.names;busy=false;
   g.queue=res.songs;g.names=res.names;g.loading=false;g.loadedAt=performance.now();
   preloadSong(g.queue[0])}
@@ -499,11 +516,12 @@ function loadFail(msg){
   status=msg;render()}
 function cancelLoad(){runId++;busy=false;status="";render()}
 function pauseAll(){[vA,vB].forEach(function(el){try{el.pause()}catch(e){}});document.body.classList.remove("playing")}
-function quit(){runId++;busy=false;if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer)}view="setup";g=null;pauseAll();status="";render()}
+function quit(){if(g&&g.mp){mpLeave();return}runId++;busy=false;if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer)}view=mpOn()?"mp":"setup";g=null;pauseAll();status="";render()}
 
 /* ---------- partida ---------- */
 function prepTick(){
-  if(!g||g.phase!=="prep")return;
+  if(!g||g.phase!=="prep"||g.mp)return;
+  if(g.sending){var sm=$("#prepMsg");if(sm)sm.textContent="Enviando las canciones a la sala…";return}
   var now=performance.now(),t=now-g.prepT0,el=idle();
   var n=$("#prepNum"),b=$("#prepBar"),m=$("#prepMsg"),go=$("#prepGo"),ti=$("#prepTitle");
   if(g.loading){
@@ -547,7 +565,7 @@ function nextRound(){
   if(g.i>=g.queue.length){g.phase="end";saveScore();cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);pauseAll();render();return}
   var s=g.queue[g.i];g.song=s;g.limit=cfg.clip===10?15:(cfg.clip===20?25:40);g.answer=null;g.last=null;g.preDone=false;
   if(cfg.mode==="mc"){
-    g.opts=shuffle([s.title].concat(pickWrong(s.title,g.names,3)));g.correctIdx=g.opts.indexOf(s.title)}
+    g.opts=s.opts&&s.opts.length?s.opts.slice():shuffle([s.title].concat(pickWrong(s.title,g.names,3)));g.correctIdx=g.opts.indexOf(s.title)}
   g.srcIdx=0;g.curSrc=s.sources[0];
   g.isVid=cfg.medium==="video"&&isVidUrl(g.curSrc);
   /* Usa el reproductor que ya fue cargando esta canción por adelantado, si lo hay. */
@@ -604,6 +622,7 @@ function finishRound(kind,payload){
   else g.answer="";
   var pts=ok?(cfg.mode==="type"?100:70)+Math.round(left/g.limit*50):0;
   g.score+=pts;g.last={ok:ok,pts:pts,kind:kind};g.results.push({title:g.song.title,ok:ok,pts:pts});
+  if(g.mp){mpSend({t:"answer",i:g.i,ok:ok,pts:pts,ans:g.answer||""});g.phase="wait";render();return}
   g.phase="reveal";g.revT0=performance.now();
   clearInterval(g.revTimer);
   if(cfg.medium==="lite"&&g.i<g.queue.length-1){
@@ -761,6 +780,171 @@ function recordsHTML(){
     '<button class="ghost" data-act="clearrec">'+(clearArm?'Toca otra vez para borrar todo':'Borrar récords de este teléfono')+'</button>'+
     '<p class="hint">'+(LB_URL?'Estas partidas se guardan en este teléfono.':'Los récords se guardan solo en este teléfono.')+'</p>')+'</section>'}
 
+/* ---------- multijugador (salas en el Worker) ---------- */
+var mp={state:"off",code:"",id:"",host:false,hostId:"",players:[],phase:"lobby",err:"",tries:0,ws:null,leaving:false,ping:0};
+try{mp.id=localStorage.getItem("amq_pid")||"";if(!mp.id){mp.id="p"+Math.random().toString(36).slice(2,12);localStorage.setItem("amq_pid",mp.id)}}catch(e){mp.id="p"+Math.random().toString(36).slice(2,12)}
+function mpOn(){return mp.state!=="off"}
+function mpSend(o){try{if(mp.ws&&mp.ws.readyState===1){mp.ws.send(JSON.stringify(o));return true}}catch(e){}return false}
+function newCode(){var a="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c="";for(var i=0;i<4;i++)c+=a.charAt(Math.floor(Math.random()*a.length));return c}
+function mpConnect(code,create){
+  if(!LB_URL){mp.err="Primero configura la dirección del Worker en index.html (LB_URL).";render();return}
+  var inp=$("#player");if(inp){cfg.player=inp.value.trim().slice(0,20);saveCfg()}
+  mp.code=code;mp.create=create;mp.leaving=false;mp.err="";if(!mp.joined)mp.state="connecting";if(!(g&&g.mp))render();
+  var url=LB_URL.replace(/^http/,"ws")+"/room/"+code+"?id="+encodeURIComponent(mp.id)+"&name="+encodeURIComponent(cfg.player||"Jugador")+(create?"&create=1":"");
+  var ws;try{ws=new WebSocket(url)}catch(e){mp.state="off";mp.err="No se pudo conectar con el servidor.";render();return}
+  mp.ws=ws;
+  ws.onopen=function(){mp.tries=0;clearInterval(mp.ping);mp.ping=setInterval(function(){mpSend({t:"ping"})},20000)};
+  ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
+  ws.onclose=function(){
+    if(mp.ws!==ws)return;
+    clearInterval(mp.ping);mp.ws=null;
+    if(mp.leaving||mp.state==="off")return;
+    if(!mp.joined){mp.state="off";mp.err=mp.err||"No se pudo entrar a la sala. Revisa el código y la conexión.";render();return}
+    /* Se cortó (por ejemplo, el teléfono bloqueó la pantalla): reintenta con el mismo jugador. */
+    if(++mp.tries>8){mpLeave("Se perdió la conexión con la sala.");return}
+    mp.state="reconnecting";mpStatus();
+    setTimeout(function(){if(mp.state==="reconnecting")mpConnect(mp.code,false)},Math.min(6000,1000*mp.tries))}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&mp.state==="reconnecting"&&!mp.ws)mpConnect(mp.code,false)});
+function mpLeave(msg){
+  mp.leaving=true;var ws=mp.ws;mp.ws=null;clearInterval(mp.ping);try{if(ws)ws.close(1000)}catch(e){}
+  if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer);clearInterval(g.mpTimer)}
+  if(g&&g.mp)loadCfg();
+  g=null;pauseAll();runId++;busy=false;
+  mp.state="off";mp.joined=false;mp.players=[];mp.err=msg||"";view=msg?"mp":"setup";render()}
+function mpMsg(m){
+  if(m.t==="error"){mp.err=m.msg;mp.leaving=true;if(m.msg==="Ese código ya está en uso"&&mp.create){mp.leaving=false;mpConnect(newCode(),true);return}mp.state="off";render();return}
+  if(m.t==="hello"){mp.joined=true;mp.state="on";mp.err="";if(!g)view="mp";return}
+  if(m.t==="room"){
+    mp.players=m.players;mp.hostId=m.host;mp.host=m.host===mp.id;mp.phase=m.phase;
+    if(!g||!g.mp){if(view==="mp"&&!g)render();else mpStatus()}else mpStatus();return}
+  if(m.t==="game")return mpGame(m);
+  if(m.t==="go")return mpGo(m.i);
+  if(m.t==="reveal")return mpReveal(m);
+  if(m.t==="lobby"){if(g&&g.mp){mpStop();loadCfg();g=null;pauseAll()}view="mp";render()}}
+function mpStop(){if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer);clearInterval(g.mpTimer)}}
+/* El anfitrión ya tiene las canciones: las manda a la sala. */
+function mpPublish(res){
+  var list=res.songs.map(function(s){
+    var o={title:s.title,aliases:s.aliases,aud:s.aud,vid:s.vid,themeSlug:s.themeSlug};
+    if(cfg.mode==="mc")o.opts=shuffle([s.title].concat(pickWrong(s.title,res.names,3)));
+    return o});
+  mpSend({t:"start",songs:list,names:res.names.slice(0,300),cfg:{mode:cfg.mode,clip:cfg.clip,otype:cfg.otype,rounds:list.length}});
+  g.sending=true}
+function mpGame(m){
+  if(g&&g.mp&&g.gid===m.gid)return;
+  mpStop();runId++;busy=false;
+  ["mode","clip","otype"].forEach(function(k){if(m.cfg&&m.cfg[k]!==undefined)cfg[k]=m.cfg[k]});
+  var q=m.songs.map(function(s){
+    var src=(cfg.medium!=="video"?[s.aud,s.vid]:[s.vid]).filter(Boolean);
+    src.sort(function(x,y){return canPlay(y)-canPlay(x)});
+    return {title:s.title,aliases:s.aliases||"",remote:true,sources:src,themeSlug:s.themeSlug||"",opts:s.opts}});
+  g={mp:true,gid:m.gid,queue:q,names:m.names||[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:false,loadedAt:performance.now(),tap:-1,sent:{}};
+  view="mp";preloadSong(q[0]);render();
+  g.mpTimer=setInterval(mpTick,300)}
+function mpWant(){if(!g||!g.mp)return -1;if(g.phase==="prep")return 0;if(g.phase==="reveal"&&!g.final)return g.i+1;return -1}
+/* «Listo»: el toque desbloquea el reproductor en iOS para que la ronda pueda sonar cuando empiece. */
+function mpReady(){
+  var want=mpWant();if(want<0||g.tap===want)return;
+  g.tap=want;g.tapT=performance.now();
+  var el=idle();if(el._song!==g.queue[want])preloadSong(g.queue[want]);
+  try{el.muted=false;var p=el.play();if(p&&p.catch)p.catch(function(){});el.muted=true}catch(e){}
+  mpTick();render()}
+function mpTick(){
+  if(!g||!g.mp)return;
+  var want=mpWant();
+  if(want>=0&&g.tap===want&&!g.sent[want]){
+    var el=idle();
+    if(songReady(el,g.queue[want])||el.error||performance.now()-g.tapT>10000){if(mpSend({t:"ready",i:want}))g.sent[want]=1}}
+  mpStatus()}
+function mpGo(i){
+  if(!g||!g.mp)return;
+  if(g.i>=i&&g.phase!=="prep")return;
+  clearInterval(g.prepTimer);g.i=i-1;g.final=false;g.mpRes=null;
+  nextRound()}
+function mpReveal(m){
+  if(!g||!g.mp)return;
+  if(g.phase==="round"&&g.i===m.i)finishRound("timeout");
+  if(g.revealed===m.i)return;
+  g.revealed=m.i;g.mpRes=m.res||{};g.final=!!m.final;g.phase="reveal";
+  if(media.paused){var p=media.play();if(p&&p.catch)p.catch(function(){})}
+  render()}
+function standHTML(mode){
+  var ps=mp.players.slice().sort(function(a,b){return b.score-a.score});
+  return '<ul class="stand">'+ps.map(function(p,k){
+    var st="";
+    if(mode==="ready")st=p.ready?'<span class="st ok">listo</span>':'<span class="st">'+(p.on?'aún no':'sin conexión')+'</span>';
+    else if(mode==="ans")st=p.ans?'<span class="st ok">respondió</span>':'<span class="st">'+(p.on?'pensando…':'sin conexión')+'</span>';
+    else if(mode==="res"){var r=g&&g.mpRes&&g.mpRes[p.id];st=r?(r.ok?'<span class="st ok">+'+r.pts+'</span>':'<span class="st bad">✗</span>'):'<span class="st">–</span>'}
+    return '<li'+(p.id===mp.id?' class="me"':'')+'><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(p.name)+(p.id===mp.hostId?' ★':'')+'</span>'+st+'<span class="pt">'+p.score+'</span></li>'}).join("")+'</ul>'}
+function mpStatus(){
+  var box=$("#mpBox");
+  if(box&&g&&g.mp){var mode=g.phase==="round"||g.phase==="wait"?"ans":g.phase==="reveal"&&g.tap>g.i?"ready":g.phase==="prep"?"ready":"res";box.innerHTML=standHTML(mode)}
+  var rc=$("#mpConn");if(rc)rc.hidden=mp.state!=="reconnecting";
+  var fb=$("#mpForce");
+  if(fb){var want=mpWant(),nready=mp.players.filter(function(p){return p.ready}).length;fb.hidden=!(mp.host&&want>=0&&g.sent[want]&&nready>=1&&performance.now()-g.tapT>8000)}
+  var rb=$("#mpReadyBtn");
+  if(rb&&g){var w=mpWant();if(g.tap===w){rb.disabled=true;rb.textContent=g.sent[w]?"Esperando a los demás…":"Cargando la canción…"}}}
+function mpLobbyHTML(){
+  var top='<div class="rhead" style="grid-template-columns:auto 1fr"><button class="exit" data-act="mpleave" aria-label="Salir de la sala">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">Jugar con amigos</b></div>';
+  if(mp.state==="off"||mp.state==="connecting"&&!mp.joined){
+    var wait=mp.state==="connecting";
+    return '<section class="card">'+top+
+      row("Nombre",'<input id="player" type="text" maxlength="20" autocomplete="nickname" placeholder="Tu nombre" aria-label="Tu nombre" value="'+esc(cfg.player)+'">')+
+      '<button class="primary" data-act="mpcreate"'+(wait?' disabled':'')+'>'+(wait?'Conectando…':'Crear sala')+'</button>'+
+      '<div class="ansrow"><input id="mpcode" class="codein" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de la sala"><button class="ghost" data-act="mpjoin"'+(wait?' disabled':'')+'>Unirse</button></div>'+
+      (mp.err?'<p class="hint err">'+esc(mp.err)+'</p>':'')+
+      '<p class="hint">Una persona crea la sala y comparte el código; las demás lo escriben aquí. De 2 a 8 jugadores, cada uno en su teléfono.</p></section>'}
+  var chips=mp.players.filter(function(p){return p.on}).map(function(p){return '<span class="chip'+(p.id===mp.id?' me':'')+'">'+esc(p.name)+(p.id===mp.hostId?' ★':'')+'</span>'}).join("");
+  var n=mp.players.filter(function(p){return p.on}).length;
+  var h='<section class="card">'+top+
+    '<div><p class="hint" style="text-align:center">Código de la sala</p><div class="mpcode">'+esc(mp.code)+'</div></div>'+
+    '<div class="chips">'+chips+'</div>'+
+    '<p class="hint" id="mpConn" hidden>Reconectando…</p>';
+  if(mp.host){
+    h+=row("Fuente",seg("source",[["random","Al azar"],["filter","Filtros"],["list","Mi lista"]],cfg.source))+
+      (cfg.source==="filter"?filterRows():'')+
+      (cfg.source==="list"?row("Perfil",'<input id="user" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="usuario o enlace de AniList" aria-label="Usuario de AniList" value="'+esc(cfg.user)+'">'):'')+
+      row("Tipo",seg("otype",[["","Todos"],["OP","Openings"],["ED","Endings"]],cfg.otype))+
+      row("Respuesta",seg("mode",[["type","Escribir"],["mc","Opciones"]],cfg.mode))+
+      row("Fragmento",seg("clip",[[10,"10 s"],[20,"20 s"],[0,"Completo"]],cfg.clip))+
+      row("Rondas",seg("rounds",[[5,"5"],[10,"10"],[20,"20"]],cfg.rounds))+
+      row("Medio",seg("medium",[["audio","Audio"],["video","Video"],["lite","Ligero"]],cfg.medium))+
+      '<button class="primary" data-act="mpstart"'+(busy||n<1?' disabled':'')+'>'+(busy?'Buscando canciones…':n<2?'Empezar (solo tú por ahora)':'Empezar con '+n+' jugadores')+'</button>'+
+      (status?'<p class="hint err">'+esc(status)+'</p>':'')}
+  else{
+    h+=row("Medio",seg("medium",[["audio","Audio"],["video","Video"],["lite","Ligero"]],cfg.medium))+
+      '<p class="hint" style="text-align:center">Esperando a que el anfitrión (★) empiece la partida…</p>'}
+  return h+'</section>'}
+function mpWaitHTML(){
+  return '<section class="card">'+headRow()+
+    '<div class="banner '+(g.last&&g.last.ok?'ok':'bad')+'"><b>'+(g.last&&g.last.kind==="timeout"?'Se acabó el tiempo':'Respuesta enviada')+'</b><span>esperando…</span></div>'+
+    (g.answer?'<p class="hint">Tu respuesta: '+esc(g.answer)+'</p>':'')+
+    '<div id="mpBox">'+standHTML("ans")+'</div><p class="hint" id="mpConn" hidden>Reconectando…</p></section>'}
+function mpRevealHTML(){
+  var l=g.last||{ok:false,pts:0,kind:"timeout"},cls=l.ok?"ok":"bad";
+  var hd=l.ok?'<b>Correcto</b><span>+'+l.pts+' puntos</span>':'<b>'+(l.kind==="timeout"?'Se acabó el tiempo':'No era esa')+'</b><span>0 puntos</span>';
+  var btn=g.final?'<button class="primary" data-act="mpend">Ver resultado</button>':
+    '<button class="primary" id="mpReadyBtn" data-act="mpready"'+(g.tap>g.i?' disabled':'')+'>'+(g.tap>g.i?'Esperando a los demás…':'Listo para la siguiente')+'</button>'+
+    '<button class="ghost" id="mpForce" data-act="mpforce" hidden>Empezar sin esperar</button>';
+  return '<section class="card">'+headRow()+'<div class="banner '+cls+'">'+hd+'</div>'+
+    '<div><div class="answer-title">'+esc(g.song.title)+'</div>'+(!l.ok&&g.answer?'<p class="hint">Tu respuesta: '+esc(g.answer)+'</p>':'')+'</div>'+
+    '<div id="mpBox">'+standHTML(g.tap>g.i?"ready":"res")+'</div>'+
+    '<div class="btnrow"><button class="ghost" data-act="toggle">Pausa</button>'+btn+'</div><p class="hint" id="mpConn" hidden>Reconectando…</p></section>'}
+function mpPrepHTML(){
+  var tapped=g.tap===0;
+  return '<section class="card prep"><div class="rl"><button class="exit" data-act="quit" aria-label="Salir de la sala">✕</button></div>'+
+    '<b id="prepTitle">Partida en la sala '+esc(mp.code)+'</b>'+
+    '<p class="hint">'+g.queue.length+' canciones · empieza cuando todos estén listos</p>'+
+    '<div id="mpBox" style="width:100%;text-align:left">'+standHTML("ready")+'</div>'+
+    '<button class="primary" id="mpReadyBtn" data-act="mpready"'+(tapped?' disabled':'')+'>'+(tapped?'Esperando a los demás…':'¡Estoy listo!')+'</button>'+
+    '<button class="ghost" id="mpForce" data-act="mpforce" hidden>Empezar sin esperar</button><p class="hint" id="mpConn" hidden>Reconectando…</p></section>'}
+function mpEndHTML(){
+  var ps=mp.players.slice().sort(function(a,b){return b.score-a.score}),win=ps[0];
+  var me=null;ps.forEach(function(p,k){if(p.id===mp.id)me=k+1});
+  return '<section class="card"><div><div class="bignum">'+(me?me+'º':'–')+'</div><p class="hint">'+(win?esc(win.name)+' gana con '+win.score+' puntos':'')+' · tú: '+g.score+' puntos</p></div>'+
+    standHTML("end")+
+    '<button class="primary" data-act="mplobby">Volver a la sala</button><button class="ghost" data-act="mpleave">Salir de la sala</button></section>'}
+
 /* ---------- vistas ---------- */
 function seg(k,opts,cur){return '<div class="seg">'+opts.map(function(o){return '<button type="button" data-act="set" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'}).join("")+'</div>'}
 function row(label,html){return '<div class="row"><span class="lbl">'+label+'</span>'+html+'</div>'}
@@ -782,7 +966,7 @@ function setupHTML(){
     row("Respuesta",seg("mode",[["type","Escribir"],["mc","Opciones"]],cfg.mode))+
     row("Fragmento",seg("clip",[[10,"10 s"],[20,"20 s"],[0,"Completo"]],cfg.clip))+
     row("Rondas",seg("rounds",[[5,"5"],[10,"10"],[20,"20"]],cfg.rounds))+
-    '<button class="primary" data-act="start"'+(busy?' disabled':'')+'>'+(busy?'Buscando canciones…':'Empezar')+'</button>'+
+    '<div class="startrow"><button class="primary" data-act="start"'+(busy?' disabled':'')+'>'+(busy?'Buscando canciones…':'Empezar')+'</button><button class="ghost" data-act="mpopen">Con amigos</button></div>'+
     (busy?'<button class="ghost" data-act="cancel">Cancelar</button>':'')+
     (status?'<p class="hint err">'+esc(status)+'</p>':'')+
     (cfg.mode==="type"?'<p class="hint" id="cathint"></p>':'')+
@@ -814,9 +998,12 @@ function endHTML(){
     '<button class="primary" data-act="again">Jugar otra vez</button><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="ghost" data-act="quit">Menú principal</button><button class="ghost" data-act="records">Récords</button></div>'+
     '<ul class="list">'+g.results.map(function(r){return '<li><span>'+esc(r.title)+'</span><span class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'✓ +'+r.pts:'✗')+'</span></li>'}).join("")+'</ul></section>'}
 function render(){
-  var inGame=!!(g&&(g.phase==="round"||g.phase==="reveal"||g.phase==="prep"));
+  var inGame=!!(g&&(g.phase==="round"||g.phase==="reveal"||g.phase==="prep"||g.phase==="wait"));
   head.hidden=inGame;
   if(view==="records"){head.hidden=true;app.innerHTML=recordsHTML();updateStage();return}
+  if(g&&g.mp){head.hidden=true;app.innerHTML=g.phase==="prep"?mpPrepHTML():g.phase==="round"?roundHTML():g.phase==="wait"?mpWaitHTML():g.phase==="reveal"?mpRevealHTML():mpEndHTML();
+    updateStage();mpStatus();if(g.phase==="round")tick();return}
+  if(view==="mp"&&!(g&&g.phase==="prep")){head.hidden=true;app.innerHTML=mpLobbyHTML();updateStage();mpStatus();return}
   app.innerHTML=!g?setupHTML():g.phase==="prep"?prepHTML():g.phase==="round"?roundHTML():g.phase==="reveal"?revealHTML():g.phase==="end"?endHTML():setupHTML();
   updateStage();catHint();
   if(g&&g.phase==="round")tick()}
@@ -831,6 +1018,15 @@ document.addEventListener("click",function(e){
     var k=b.getAttribute("data-k"),v=b.getAttribute("data-v");cfg[k]=(k==="mode"||k==="otype"||k==="medium"||k==="source"||k==="fame")?v:Number(v);
     saveCfg();status="";render();if(k==="mode")maybeCatalog()}
   else if(a==="start")begin();
+  else if(a==="mpopen"){mp.err="";view="mp";render()}
+  else if(a==="mpcreate")mpConnect(newCode(),true);
+  else if(a==="mpjoin"){var ci=$("#mpcode"),cv=ci?ci.value.toUpperCase().replace(/[^A-Z0-9]/g,""):"";if(cv.length<4){mp.err="Escribe el código de 4 letras de la sala.";render()}else mpConnect(cv,false)}
+  else if(a==="mpleave"){if(mpOn())mpLeave();else{view="setup";render()}}
+  else if(a==="mpstart"){if(mp.host&&!busy)begin()}
+  else if(a==="mpready")mpReady();
+  else if(a==="mpforce")mpSend({t:"force"});
+  else if(a==="mpend"){g.phase="end";pauseAll();render()}
+  else if(a==="mplobby")mpSend({t:"lobby"});
   else if(a==="records"){lbRounds=g&&g.phase==="end"?cfg.rounds:0;clearArm=false;view="records";render()}
   else if(a==="back"){view="setup";clearArm=false;render()}
   else if(a==="clearrec"){if(clearArm){try{localStorage.removeItem(SC_KEY)}catch(x){}clearArm=false}else clearArm=true;render()}
