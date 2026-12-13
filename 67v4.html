@@ -152,7 +152,7 @@ try{var saved=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(saved)Ob
 function loadCfg(){try{var sv=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(sv)Object.keys(cfg).forEach(function(k){if(sv[k]!==undefined)cfg[k]=sv[k]})}catch(e){}}
 function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}catch(e){}}
 /* Leaderboard compartido: pega aquí la dirección de tu Worker de Cloudflare (sin / al final). Vacío = solo récords locales. */
-var LB_URL="https://quiz-server.jabolivar4.workers.dev/";
+var LB_URL="https://quiz-server.jabolivar4.workers.dev";
 var lbTab="local",gl={},glMine={};
 var view="setup",lbRounds=0,clearArm=false,lastRank=0,SC_KEY="amq_scores_v1";
 var liveCol=null,songs=[],names=[],busy=false,status="",g=null,vcache=null,runId=0,listCache={};
