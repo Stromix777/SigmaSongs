@@ -252,7 +252,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 (function(){
 "use strict";
 /* Versión de la página: si GitHub sirve una más nueva, se recarga sola (evita que alguien juegue con una copia vieja). */
-var APP_V="24";
+var APP_V="25";
 var $=function(s){return document.querySelector(s)};
 var app=$("#app"),vA=$("#vA"),vB=$("#vB"),media=vA,stage=$("#stage"),head=$("#head");
 var cfg={mode:"type",time:15,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:"",avatar:"",listSite:"anilist",listUser:""};
@@ -650,7 +650,7 @@ function begin(ranked){
     if(mpOn()&&mp.host){var seenL={};lists=mp.players.filter(function(p){return p.on&&p.list}).map(function(p){var l=parseListStr(p.list);if(l)l.name=p.name;return l}).filter(function(l){if(!l||seenL[l.site+l.user])return false;seenL[l.site+l.user]=1;return true})}
     else{var own=myList();if(own)own.name=cfg.player||"";lists=own?[own]:[]}
     if(!lists.length){status=mpOn()?"Ningún jugador agregó su lista. Cada uno la pone en su pantalla de inicio (tocando su nombre).":"Agrega tu usuario de AniList o MyAnimeList tocando tu nombre arriba.";render();return}}
-  busy=true;status="";rateHit=false;liveCol=null;var my=++runId;
+  busy=true;status="";rateHit=false;liveCol=null;liteBytes=0;var my=++runId;
   /* La búsqueda de canciones corre detrás de la pantalla de preparación. */
   g={queue:[],names:[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:true,loadedAt:0,ranked:ranked};
   render();
@@ -675,7 +675,9 @@ function gotSongs(res){
   if(mpOn()&&mp.host&&!g.mp){busy=false;g.loading=false;mpPublish(res);return}
   songs=res.songs;names=res.names;busy=false;
   g.queue=res.songs;g.names=res.names;g.loading=false;g.loadedAt=performance.now();
-  preloadSong(g.queue[0])}
+  preloadSong(g.queue[0]);liteAhead()}
+function liteAhead(){if(cfg.medium!=="lite"||rangeOK===false||!g)return;var q=g.queue;if(q[0]&&q[1])getBlob(q[0].sources[0]).then(function(){if(g&&g.queue===q)getBlob(q[1].sources[0])})}
+function dataNote(){return cfg.medium==="lite"&&liteBytes?'<p class="hint">Datos usados en canciones: '+(liteBytes/1048576).toFixed(1).replace(".",",")+' MB'+(rangeOK===false?' (este servidor no permitió descargar por partes)':'')+'</p>':''}
 /* Empieza con las canciones que ya llegaron si la búsqueda se alarga. */
 function partialStart(){
   if(!g||!g.loading||!liveCol||!liveCol.songs.length)return false;
@@ -728,7 +730,7 @@ function songReady(el,s){
   if(el.error)return true;
   var need=cfg.time+2,d=el.duration;
   return el.readyState>=4||bufEnd(el)>=Math.min(need,isFinite(d)&&d>0?d-0.5:need)}
-var LITE_MAX=10000;
+var LITE_MAX=15000;
 function resetEl(el,song){el._srcIdx=0;el._song=song;el._metaDone=false;el._seeked=false;el._cs=0;el._ce=null;el._preloading=false;el._ready=false}
 function nextRound(){
   clearInterval(g.revTimer);
@@ -742,7 +744,7 @@ function nextRound(){
   /* Usa el reproductor que ya fue cargando esta canción por adelantado, si lo hay. */
   var el=idle(),old=media;
   if(el._song===s&&!el.error){g.srcIdx=el._srcIdx||0;g.curSrc=s.sources[g.srcIdx];g.isVid=cfg.medium==="video"&&isVidUrl(g.curSrc)}
-  else{resetEl(el,s);el.src=g.curSrc}
+  else{resetEl(el,s);setSrc(el,g.curSrc,true)}
   el._preloading=false;
   try{old.pause()}catch(e){}
   media=el;
@@ -755,18 +757,44 @@ function nextRound(){
   cancelAnimationFrame(g.raf);tick();
   var inp=$("#ans");if(inp)try{inp.focus()}catch(e){}
   clearTimeout(g.preTimer);var my=g.i;g.preTimer=setTimeout(function(){if(g&&g.i===my&&!g.preDone){g.preDone=true;preloadNext()}},3000)}
+/* ---------- Ligero: descarga solo el trozo que se va a oír ----------
+   En vez de dar al reproductor el archivo entero (que se sigue bajando mientras suena), se piden solo los primeros
+   bytes que cubren el fragmento (Range) y se reproduce esa copia desde la memoria. Si AnimeThemes no lo permite,
+   vuelve al método normal. */
+var BLOBS={},blobOrder=[],rangeOK=null,liteBytes=0;
+function liteBytesFor(url){var t=(cfg.time||15)+4;return isVidUrl(url)?t*200000+150000:t*48000+96000}
+function getBlob(url){
+  if(BLOBS[url])return BLOBS[url];
+  var p=tfetch(url,{headers:{Range:"bytes=0-"+(liteBytesFor(url)-1)}},25000)
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.blob()})
+  .then(function(b){
+    liteBytes+=b.size;rangeOK=true;var u=URL.createObjectURL(b);
+    blobOrder.push(url);while(blobOrder.length>8){var old=blobOrder.shift(),op=BLOBS[old];delete BLOBS[old];if(op)op.then(function(x){if(x)URL.revokeObjectURL(x)})}
+    return u})
+  .catch(function(e){delete BLOBS[url];if(e instanceof TypeError&&rangeOK===null)rangeOK=false;return null});
+  BLOBS[url]=p;return p}
+function setSrc(el,url,play){
+  el._want=url;
+  if(cfg.medium!=="lite"||rangeOK===false||!/^https?:/.test(url)){el.src=url;return}
+  try{el.removeAttribute("src");el.load()}catch(e){}
+  getBlob(url).then(function(b){
+    if(el._want!==url)return;
+    el.src=b||url;try{el.load()}catch(e){}
+    if(play){var p=el.play();if(p&&p.catch)p.catch(function(){})}})}
 /* Carga la canción siguiente (muda) en el reproductor libre mientras suena la actual. */
 function preloadNext(){
   if(!g||g.phase==="end")return;
   var nxt=g.queue[g.i+1];if(!nxt)return;
-  preloadSong(nxt)}
+  preloadSong(nxt);
+  /* En Ligero también se va bajando la de después, una detrás de otra para no repartir la señal. */
+  var n2=g.queue[g.i+2];if(cfg.medium==="lite"&&n2&&rangeOK!==false)getBlob(nxt.sources[0]).then(function(){getBlob(n2.sources[0])})}
 function preloadSong(nxt){
   var el=idle();
   if(el._song===nxt&&!el.error)return;
   resetEl(el,nxt);el._preloading=true;
-  el.muted=true;el.src=nxt.sources[0];
-  try{el.load()}catch(e){}
-  var p=el.play();if(p&&p.catch)p.catch(function(){});
+  el.muted=true;
+  if(cfg.medium==="lite"&&rangeOK!==false)setSrc(el,nxt.sources[0],true);
+  else{el.src=nxt.sources[0];try{el.load()}catch(e){}var p=el.play();if(p&&p.catch)p.catch(function(){})}
   setTimeout(function(){if(el._preloading&&el!==media){el._preloading=false;try{el.pause()}catch(e){}}},15000)}
 var STALL_MAX=15000;
 /* Pausa de la ronda (para todos en multijugador): congela el reloj y la música. */
@@ -818,9 +846,10 @@ function refreshSong(attempt){
     /* En el segundo intento se fuerza una descarga nueva, sin usar la copia guardada. */
     if(attempt)s.sources=s.sources.map(function(u){return u.split("?")[0]+"?r="+Date.now()});
     g.srcIdx=0;g.curSrc=s.sources[0];g.isVid=cfg.medium==="video"&&isVidUrl(g.curSrc);
-    resetEl(media,s);media._srcIdx=0;media.muted=true;media.src=g.curSrc;
-    try{media.load()}catch(e){}
-    var p=media.play();if(p&&p.catch)p.catch(function(){})})}
+    s.sources.forEach(function(u){delete BLOBS[u]});
+    resetEl(media,s);media._srcIdx=0;media.muted=true;
+    if(cfg.medium==="lite"&&rangeOK!==false)setSrc(media,g.curSrc,true);
+    else{media.src=g.curSrc;try{media.load()}catch(e){}var p=media.play();if(p&&p.catch)p.catch(function(){})}})}
 function refreshDone(ok){
   if(!g||!g.refreshing)return;
   if(!ok&&(g.refTry||0)<1){refreshSong(1);return}
@@ -894,14 +923,16 @@ function setupEl(el){
     if(el!==media){
       var sg=el._song;
       if(sg&&sg.sources&&(el._srcIdx||0)<sg.sources.length-1){
-        el._srcIdx=(el._srcIdx||0)+1;el._ready=false;el._metaDone=false;el._seeked=false;el.src=sg.sources[el._srcIdx];
-        try{el.load()}catch(x){}var pp=el.play();if(pp&&pp.catch)pp.catch(function(){})}
+        el._srcIdx=(el._srcIdx||0)+1;el._ready=false;el._metaDone=false;el._seeked=false;
+        if(cfg.medium==="lite"&&rangeOK!==false)setSrc(el,sg.sources[el._srcIdx],true);
+        else{el.src=sg.sources[el._srcIdx];try{el.load()}catch(x){}var pp=el.play();if(pp&&pp.catch)pp.catch(function(){})}}
       return}
     if(!g||!g.song||g.phase==="end"||g.phase==="idle")return;
     if(g.srcIdx<g.song.sources.length-1){
       g.srcIdx++;g.curSrc=g.song.sources[g.srcIdx];g.isVid=cfg.medium==="video"&&isVidUrl(g.curSrc);
-      resetEl(el,g.song);el._srcIdx=g.srcIdx;el.src=g.curSrc;updateStage();
-      var p=el.play();if(p&&p.catch)p.catch(function(){})}
+      resetEl(el,g.song);el._srcIdx=g.srcIdx;updateStage();
+      if(cfg.medium==="lite"&&rangeOK!==false)setSrc(el,g.curSrc,true);
+      else{el.src=g.curSrc;var p=el.play();if(p&&p.catch)p.catch(function(){})}}
     else if(g.refreshing)refreshDone(false);
     else if(g.phase==="round"&&!g.autoRef){g.autoRef=true;refreshSong()}
     else{var n=$("#notice");if(n)n.hidden=false}});
@@ -1175,7 +1206,7 @@ function mpGame(m){
     src.sort(function(x,y){return canPlay(y)-canPlay(x)});
     return {title:s.title,aliases:s.aliases||"",remote:true,sources:src,themeSlug:s.themeSlug||"",opts:s.opts,from:s.from||""}});
   g={mp:true,gid:m.gid,queue:q,names:m.names||[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:false,loadedAt:performance.now(),tap:-1,sent:{}};
-  view="mp";preloadSong(q[0]);render();
+  liteBytes=0;view="mp";preloadSong(q[0]);liteAhead();render();
   g.mpTimer=setInterval(mpTick,300)}
 function mpWant(){if(!g||!g.mp)return -1;if(g.phase==="prep")return 0;if(g.phase==="reveal"&&!g.final)return g.i+1;return -1}
 /* «Listo»: el toque desbloquea el reproductor en iOS para que la ronda pueda sonar cuando empiece. */
@@ -1306,7 +1337,7 @@ function mpPrepHTML(){
 function mpEndHTML(){
   var ps=mp.players.slice().sort(function(a,b){return b.score-a.score}),win=ps[0];
   var me=null;ps.forEach(function(p,k){if(p.id===mp.id)me=k+1});
-  return '<section class="card"><div><div class="bignum">'+(me?me+'º':'–')+'</div><p class="hint">'+(win?esc(win.name)+' gana con '+win.score+' puntos':'')+' · tú: '+g.score+' puntos</p></div>'+
+  return '<section class="card"><div><div class="bignum">'+(me?me+'º':'–')+'</div><p class="hint">'+(win?esc(win.name)+' gana con '+win.score+' puntos':'')+' · tú: '+g.score+' puntos</p>'+dataNote()+'</div>'+
     standHTML("end")+
     '<button class="primary" data-act="mplobby">Volver a la sala</button><button class="ghost" data-act="mpleave">Salir de la sala</button></section>'}
 
@@ -1423,7 +1454,7 @@ function endHTML(){
   var mn=cfg.mode==="mc"?"Opciones":"Escribir";
   var rk=!g.ranked?'<p class="hint">Esta partida no cuenta para los récords: solo cuenta Ranked.</p>':g.results.length!==20?'<p class="hint">No cuenta para Ranked: solo llegaron '+g.results.length+' canciones.</p>':g.rank?(g.rank===1&&g.rankOf>1?'<p class="newrec">¡Nuevo récord Ranked ('+mn+')!</p>':'<p class="hint">Puesto '+g.rank+' de '+g.rankOf+' en tus partidas Ranked ('+mn+')</p>'):'';
   if(LB_URL&&g.ranked&&g.gState)rk+=g.gState==="ok"?'<p class="hint">Global: puesto '+g.gRank+' de '+g.gTotal+'</p>':g.gState==="err"?'<p class="hint err">No se envió al leaderboard global ('+esc(g.gErr)+').</p>':g.gState==="sending"?'<p class="hint">Enviando al leaderboard global…</p>':'';
-  return '<section class="card"><div><div class="bignum">'+g.score+'</div><p class="hint">puntos · '+ok+' de '+n+' correctas</p>'+rk+'</div>'+
+  return '<section class="card"><div><div class="bignum">'+g.score+'</div><p class="hint">puntos · '+ok+' de '+n+' correctas</p>'+rk+dataNote()+'</div>'+
     '<button class="primary" data-act="again">Jugar otra vez</button><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="ghost" data-act="quit">Menú principal</button><button class="ghost" data-act="records">Récords</button></div>'+
     '<ul class="list">'+g.results.map(function(r){return '<li><span>'+esc(r.title)+'</span><span class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'✓ +'+r.pts:'✗')+'</span></li>'}).join("")+'</ul></section>'}
 function render(){renderCore();initWheels();document.querySelectorAll(".seg.sx").forEach(function(x){var on=x.querySelector('[aria-pressed="true"]');if(on)x.scrollLeft=Math.max(0,on.offsetLeft-x.clientWidth/2+on.offsetWidth/2)})}
