@@ -252,7 +252,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 (function(){
 "use strict";
 /* Versión de la página: si GitHub sirve una más nueva, se recarga sola (evita que alguien juegue con una copia vieja). */
-var APP_V="25";
+var APP_V="26";
 var $=function(s){return document.querySelector(s)};
 var app=$("#app"),vA=$("#vA"),vB=$("#vB"),media=vA,stage=$("#stage"),head=$("#head");
 var cfg={mode:"type",time:15,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:"",avatar:"",listSite:"anilist",listUser:""};
@@ -730,7 +730,7 @@ function songReady(el,s){
   if(el.error)return true;
   var need=cfg.time+2,d=el.duration;
   return el.readyState>=4||bufEnd(el)>=Math.min(need,isFinite(d)&&d>0?d-0.5:need)}
-var LITE_MAX=15000;
+var LITE_MAX=15000,LITE_MIN=10000;
 function resetEl(el,song){el._srcIdx=0;el._song=song;el._metaDone=false;el._seeked=false;el._cs=0;el._ce=null;el._preloading=false;el._ready=false}
 function nextRound(){
   clearInterval(g.revTimer);
@@ -762,7 +762,7 @@ function nextRound(){
    bytes que cubren el fragmento (Range) y se reproduce esa copia desde la memoria. Si AnimeThemes no lo permite,
    vuelve al método normal. */
 var BLOBS={},blobOrder=[],rangeOK=null,liteBytes=0;
-function liteBytesFor(url){var t=(cfg.time||15)+4;return isVidUrl(url)?t*200000+150000:t*48000+96000}
+function liteBytesFor(url){var t=(cfg.time||15)+14;return isVidUrl(url)?t*200000+150000:t*48000+96000}
 function getBlob(url){
   if(BLOBS[url])return BLOBS[url];
   var p=tfetch(url,{headers:{Range:"bytes=0-"+(liteBytesFor(url)-1)}},25000)
@@ -895,15 +895,17 @@ function finishRound(kind,payload){
   if(cfg.medium==="lite"&&g.i<g.queue.length-1){
     if(!g.preDone){g.preDone=true;clearTimeout(g.preTimer);preloadNext()}
     g.revTimer=setInterval(revTick,250)}
+  if(cfg.medium==="lite")media._ce=null;
   if(media.paused){var p=media.play();if(p&&p.catch)p.catch(function(){})}
   render()}
 
 function revTick(){
   var bt=$("#nextBtn");
   if(!g||g.phase!=="reveal"){if(g)clearInterval(g.revTimer);return}
-  var t=performance.now()-g.revT0,ok=songReady(idle(),g.queue[g.i+1])||t>=LITE_MAX;
+  /* Ligero: al menos 10 s escuchando la canción revelada mientras baja la siguiente (hasta 15 s más si aún no está). */
+  var t=performance.now()-g.revT0,ok=t>=LITE_MIN&&(songReady(idle(),g.queue[g.i+1])||t>=LITE_MIN+LITE_MAX);
   if(ok){clearInterval(g.revTimer);if(bt){bt.disabled=false;bt.textContent="Siguiente"}return}
-  if(bt){bt.disabled=true;bt.textContent="Cargando… "+Math.ceil((LITE_MAX-t)/1000)+" s"}}
+  if(bt){bt.disabled=true;bt.textContent=t<LITE_MIN?"Siguiente en "+Math.ceil((LITE_MIN-t)/1000)+" s":"Cargando la siguiente…"}}
 function setupEl(el){
   el.addEventListener("loadedmetadata",function(){
     var dur=el.duration;if(!isFinite(dur))return;
@@ -1221,7 +1223,8 @@ function mpTick(){
   var want=mpWant();
   if(want>=0&&g.tap===want&&!g.sent[want]){
     var el=idle();
-    if(songReady(el,g.queue[want])||el.error||performance.now()-g.tapT>10000){if(mpSend({t:"ready",i:want}))g.sent[want]=1}}
+    var waitLite=cfg.medium==="lite"&&want>0&&performance.now()-(g.revT0||0)<LITE_MIN;
+    if(!waitLite&&(songReady(el,g.queue[want])||el.error||performance.now()-g.tapT>(cfg.medium==="lite"?15000:10000))){if(mpSend({t:"ready",i:want}))g.sent[want]=1}}
   mpStatus()}
 function mpGo(i){
   if(!g||!g.mp)return;
@@ -1232,7 +1235,8 @@ function mpReveal(m){
   if(!g||!g.mp)return;
   if(g.phase==="round"&&g.i===m.i)finishRound("timeout");
   if(g.revealed===m.i)return;
-  g.revealed=m.i;g.mpRes=m.res||{};g.final=!!m.final;g.phase="reveal";
+  g.revealed=m.i;g.mpRes=m.res||{};g.final=!!m.final;g.phase="reveal";g.revT0=performance.now();
+  if(cfg.medium==="lite"){media._ce=null;if(!g.final){clearTimeout(g.preTimer);preloadNext()}}
   if(g.refreshing){g.refreshing=false;clearTimeout(g.refT);try{media.muted=false}catch(e){}}
   g.pausedAt=0;
   if(media.paused){var p=media.play();if(p&&p.catch)p.catch(function(){})}
@@ -1267,7 +1271,7 @@ function mpStatus(){
   var fb=$("#mpForce");
   if(fb){var want=mpWant(),nready=mp.players.filter(function(p){return p.ready}).length;fb.hidden=!(mp.host&&want>=0&&g.sent[want]&&nready>=1&&performance.now()-g.tapT>8000)}
   var rb=$("#mpReadyBtn");
-  if(rb&&g){var w=mpWant();if(g.tap===w){rb.disabled=true;rb.textContent=g.sent[w]?"Esperando a los demás…":"Cargando la canción…"}}}
+  if(rb&&g){var w=mpWant();if(g.tap===w){var lw=cfg.medium==="lite"&&w>0?LITE_MIN-(performance.now()-(g.revT0||0)):0;rb.disabled=true;rb.textContent=g.sent[w]?"Esperando a los demás…":lw>0?"Siguiente en "+Math.ceil(lw/1000)+" s":"Cargando la canción…"}}}
 function mpLobbyHTML(){
   var top='<div class="rhead" style="grid-template-columns:auto 1fr auto"><button class="exit" data-act="mpleave" aria-label="Salir de la sala">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">Jugar con amigos</b>'+(mp.joined&&mp.state!=="off"?chatBtnHTML():'')+'</div>';
   if(mp.state==="off"||mp.state==="connecting"&&!mp.joined){
