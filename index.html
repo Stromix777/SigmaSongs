@@ -12,7 +12,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#11132B">
 <title>Mi quiz de openings</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://rs.animethemes.moe" crossorigin>
+<link rel="preconnect" href="https://graphql.anilist.co" crossorigin>
+<link rel="dns-prefetch" href="https://a.animethemes.moe">
+<link rel="dns-prefetch" href="https://v.animethemes.moe">
+<link rel="dns-prefetch" href="https://api.jikan.moe">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
 <style>
 /* Layout: una sola pantalla compacta pensada para el pulgar; la ronda cabe sin hacer scroll. */
 :root{
@@ -63,7 +68,7 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .prep .rl{align-self:flex-start}
 .prep .primary,.prep .ghost{width:100%}
 .prepnum{font-family:var(--font-display);font-weight:800;font-size:64px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
-@media (max-height:700px){.card{gap:8px;padding:12px}.seg button{min-height:38px}.wrap{gap:8px}h1{font-size:21px}body{padding-top:calc(8px + env(safe-area-inset-top,0px))}.f3 select,.row input,.row select{min-height:40px}}
+@media (max-height:700px){.opts button{min-height:46px}.card{gap:8px;padding:12px}.seg button{min-height:38px}.wrap{gap:8px}h1{font-size:21px}body{padding-top:calc(8px + env(safe-area-inset-top,0px))}.f3 select,.row input,.row select{min-height:40px}}
 .startrow{display:grid;grid-template-columns:1fr auto auto;gap:8px}
 .startrow .ghost{padding:0 14px}
 .rkbtn{border-color:var(--accent);color:var(--accent);font-weight:800}
@@ -154,7 +159,7 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .av .emo{font-style:normal;line-height:1}
 .listrow{display:grid;grid-template-columns:auto 1fr;gap:8px;min-width:0}
 .listrow select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 6px;font-size:15px;color:var(--ink)}
-.seg.sx{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
+.seg.sx{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
 .seg.sx::-webkit-scrollbar{display:none}
 .seg.sx button{flex:0 0 auto;padding:0 13px}
 .striprow{display:flex;align-items:flex-start;gap:6px}
@@ -177,6 +182,37 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .chat li b{margin-right:6px}
 .chat form{display:grid;grid-template-columns:1fr auto;gap:8px}
 .chat input{min-width:0;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.hmid{display:flex;flex-direction:column;gap:7px;min-width:0}
+.hline{display:flex;align-items:center;gap:6px;font-size:15px;line-height:1;white-space:nowrap;min-width:0}
+.hline b span{color:var(--muted);font-weight:600}
+.tag{font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:3px 7px;border-radius:6px;background:var(--bg);color:var(--muted)}
+.tag.hot{background:var(--ok-soft);color:var(--ok)}
+.track{display:flex;gap:3px;height:6px}
+.track.many{gap:1.5px}
+.track i{flex:1;min-width:0;border-radius:2px;background:var(--line)}
+.track .ok{background:var(--ok)}.track .bad{background:var(--bad);opacity:.75}.track .now{background:var(--ink)}
+.hscore{display:flex;flex-direction:column;align-items:flex-end;line-height:1;min-width:46px}
+.hscore b{font-family:var(--font-display);font-weight:800;font-size:28px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.hscore span{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.hscore.gain b{animation:gain .5s ease-out}
+@keyframes gain{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+.clock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 14px}
+.secs{display:flex;align-items:center;gap:10px}
+.clock .time{font-size:44px;min-width:1.25em;text-align:left}
+.lad{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lbar{position:relative;display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden}
+.lbar i{background:var(--accent)}
+.lbar u{position:absolute;inset:0;background:var(--line);transform-origin:left;transform:scaleX(0)}
+.lnum{display:flex;gap:3px;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.2}
+.lnum span{text-align:center;min-width:0;border-radius:6px}
+.lnum .on{background:var(--accent);color:var(--accent-ink)}
+.lnum .gone{opacity:.4;text-decoration:line-through}
+.clock.hurry .time{color:var(--bad);animation:beat 1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:none}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.clock.hurry .time,.hscore.gain b{animation:none}}
+.stand .pt,.lb .pt{display:block;width:auto}
+.stand .who,.lb .who{min-height:34px;padding:0}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
 .seg button{min-height:40px;border-radius:9px;font-weight:600;font-size:15px;padding:0 4px;color:var(--muted)}
@@ -194,7 +230,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .time{font-family:var(--font-display);font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(1)}
-.tools{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tl{display:flex;gap:6px}.ghost.ic{width:44px;padding:0;font-size:20px;flex:0 0 auto}
 .eq{display:flex;gap:4px;align-items:flex-end;height:22px;justify-content:center}
 .eq i{display:block;width:5px;height:100%;border-radius:3px;background:var(--accent);transform-origin:bottom;transform:scaleY(.25);opacity:.4}
@@ -252,7 +288,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 (function(){
 "use strict";
 /* Versión de la página: si GitHub sirve una más nueva, se recarga sola (evita que alguien juegue con una copia vieja). */
-var APP_V="27";
+var APP_V="29";
 var $=function(s){return document.querySelector(s)};
 var app=$("#app"),vA=$("#vA"),vB=$("#vB"),media=vA,stage=$("#stage"),head=$("#head");
 var cfg={mode:"type",time:15,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:"",avatar:"",listSite:"anilist",listUser:""};
@@ -263,7 +299,7 @@ try{var saved=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(saved)Ob
   cfg.time=r5(cfg.time,15);cfg.rounds=r5(cfg.rounds,10);
   if(!cfg.listUser&&cfg.user){cfg.listUser=cfg.user;cfg.listSite="anilist"}})();
 function loadCfg(){try{var sv=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(sv)Object.keys(cfg).forEach(function(k){if(sv[k]!==undefined)cfg[k]=sv[k]})}catch(e){}}
-function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}catch(e){}}
+function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}catch(e){}scheduleWarm()}
 /* Leaderboard compartido: pega aquí la dirección de tu Worker de Cloudflare (sin / al final). Vacío = solo récords locales. */
 var LB_URL="https://quiz-server.jabolivar4.workers.dev";
 /* Acepta la dirección aunque se pegue con "/" o "/scores" al final. */
@@ -277,10 +313,41 @@ var SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAA
 function tfetch(url,opts,ms){
   opts=opts||{};var ac=typeof AbortController!=="undefined"?new AbortController():null,timer=0;
   if(ac){opts.signal=ac.signal;timer=setTimeout(function(){ac.abort()},ms||12000)}
-  return window.fetch(url,opts).then(function(r){clearTimeout(timer);return r},function(e){
+  var bad=function(e){
     clearTimeout(timer);
     if(ac&&ac.signal.aborted){var t=new Error("la API tardó demasiado en responder");t.timeout=true;throw t}
-    throw e})}
+    throw e};
+  return window.fetch(url,opts).then(function(r){
+    clearTimeout(timer);
+    if(ac)timer=setTimeout(function(){ac.abort()},ms||12000);
+    ["text","json","blob"].forEach(function(k){var f=r[k].bind(r);r[k]=function(){return f().then(function(v){clearTimeout(timer);return v},bad)}});
+    return r},bad)}
+/* ---------- memoria de la API (IndexedDB) ----------
+   Guarda en el teléfono lo que ya respondieron las APIs. Si dos partes piden lo mismo a la vez, comparten una sola consulta.
+   Si IndexedDB no está disponible, funciona solo en memoria. */
+var MEM=new Map(),FLY=new Map(),DB=new Promise(function(res){
+  var done=false,fin=function(v){if(!done){done=true;res(v)}};
+  setTimeout(function(){fin(null)},1000);
+  try{var rq=indexedDB.open("amq_cache",1);
+    rq.onupgradeneeded=function(){try{rq.result.createObjectStore("c",{keyPath:"k"})}catch(e){}};
+    rq.onsuccess=function(){fin(rq.result)};rq.onerror=rq.onblocked=function(){fin(null)}}catch(e){fin(null)}});
+function cget(k,ttl){
+  var m=MEM.get(k);if(m)return Promise.resolve(Date.now()-m.t<ttl?m.v:null);
+  return DB.then(function(db){return !db?null:new Promise(function(res){
+    var t=setTimeout(function(){res(null)},1500),fin=function(v){clearTimeout(t);res(v)};
+    try{var q=db.transaction("c").objectStore("c").get(k);
+      q.onsuccess=function(){var r=q.result;if(r&&Date.now()-r.t<ttl){MEM.set(k,r);fin(r.v)}else fin(null)};q.onerror=function(){fin(null)}}catch(e){fin(null)}})})}
+function cput(k,v){
+  var r={k:k,v:v,t:Date.now()};MEM.set(k,r);
+  DB.then(function(db){if(db)try{db.transaction("c","readwrite").objectStore("c").put(r)}catch(e){}})}
+/* Al abrir la página borra lo que tenga más de 14 días. */
+setTimeout(function(){DB.then(function(db){if(!db)return;try{
+  var q=db.transaction("c","readwrite").objectStore("c").openCursor();
+  q.onsuccess=function(){var c=q.result;if(!c)return;if(Date.now()-c.value.t>14*864e5)c.delete();c.continue()}}catch(e){}})},8000);
+function cached(k,ttl,fn){
+  if(FLY.has(k))return FLY.get(k);
+  var p=cget(k,ttl).then(function(v){return v||fn().then(function(x){cput(k,x);return x})});
+  FLY.set(k,p);var off=function(){FLY.delete(k)};p.then(off,off);return p}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
@@ -332,11 +399,11 @@ var TAIL=["a","e","i","o","u","n","r","k","s","t","m"];
 var PER=3;
 /* La documentación no deja claro el detalle de algunos campos; se prueban combinaciones hasta que el servidor acepte una. */
 var VARIANTS=(function(){var out=[];["romaji english","romaji"].forEach(function(t){[true,false].forEach(function(a){["list","nodes"].forEach(function(m){out.push({title:t,audio:a,vmode:m})})})});return out})();
-/* Limitador: máximo 70 consultas por minuto y 5 a la vez; si el servidor pide esperar (429), espera y reintenta solo. */
-var stamps=[],MAXREQ=70,inflight=0,waiters=[],pumpT=0,slowUntil=0;
+/* Limitador: máximo 75 consultas por minuto y 8 a la vez; si el servidor pide esperar (429), espera y reintenta solo. */
+var stamps=[],MAXREQ=75,inflight=0,waiters=[],pumpT=0,slowUntil=0;
 function pump(){
   var now=Date.now();stamps=stamps.filter(function(t){return now-t<60000});
-  while(waiters.length&&inflight<5&&stamps.length<MAXREQ){stamps.push(now);inflight++;waiters.shift()()}
+  while(waiters.length&&inflight<8&&stamps.length<MAXREQ){stamps.push(now);inflight++;waiters.shift()()}
   if(waiters.length&&stamps.length>=MAXREQ&&!pumpT){pumpT=setTimeout(function(){pumpT=0;pump()},Math.max(200,60000-(now-stamps[0])+50))}}
 function slot(){return new Promise(function(res){waiters.push(res);pump()})}
 function release(){inflight=Math.max(0,inflight-1);pump()}
@@ -370,25 +437,47 @@ function discover(make,extract,vi,errs){
     if(err&&err.rate)throw err;
     errs.push("v"+(vi+1)+": "+(err&&err.message?err.message:"error"));
     if(err&&err.net)throw withNet(errs,true);
-    if(err&&/complex|deep/i.test(err.message))throw withNet(errs,false);
+    if(err&&/complex|deep|enum|does not exist/i.test(err.message))throw withNet(errs,false);
     if(vi<VARIANTS.length-1)return discover(make,extract,vi+1,errs);
     throw withNet(errs,false)})}
 var rateHit=false;
 function prefixQuery(v,pat){return "query{animeConnection(filter:{titleLike:"+JSON.stringify(pat+"%")+"},pagination:{first:"+PER+"}){nodes{"+sel(v)+"}}}"}
 function prefixNodes(d){var c=d&&d.animeConnection;return c&&c.nodes?c.nodes:undefined}
+/* El formato que acepta el servidor se recuerda entre visitas; antes se volvía a probar cada vez. */
+try{var sv0=JSON.parse(localStorage.getItem("amq_api_v1")||"null");if(sv0&&sv0.v&&sv0.v.title&&Date.now()-sv0.t<30*864e5)vcache=sv0.v}catch(e){}
+function setV(v){vcache=v;try{if(v)localStorage.setItem("amq_api_v1",JSON.stringify({v:v,t:Date.now()}));else localStorage.removeItem("amq_api_v1")}catch(e){}}
+var disc=null;
+function atQuery(make,ex){
+  if(vcache){var used=vcache;return gql(make(used)).then(function(d){var l=ex(d);if(l===undefined)throw new Error("sin datos");return l||[]})
+    .catch(function(err){
+      /* Si el servidor cambió sus campos, se olvida el formato y se busca otra vez. */
+      if(err&&/cannot query field|unknown field|subselection|sub ?selection|must have a selection/i.test(err.message||"")){if(vcache===used)setV(null);return atQuery(make,ex)}
+      throw err})}
+  if(disc)return disc.then(function(){return atQuery(make,ex)});
+  disc=discover(make,ex,0,[]);
+  return disc.then(function(res){disc=null;setV(res.v);return res.list||[]},function(err){disc=null;throw err})}
+/* Deja de cada tema solo el video más liviano con su audio: es lo único que usa el juego. */
+function compact(nodes){
+  var out=[];
+  (nodes||[]).forEach(function(a){
+    var ti=a&&a.title;if(!ti||!ti.romaji)return;
+    var th=[];
+    (a.themes||[]).forEach(function(t){
+      var best=null;
+      (t.entries||[]).forEach(function(e){var vv=e&&e.videos;if(vv&&vv.nodes)vv=vv.nodes;
+        (vv||[]).forEach(function(x){if(x&&x.link&&(!best||(x.resolution||9999)<(best.resolution||9999)))best=x})});
+      if(best)th.push({type:t.type,sequence:t.sequence,entries:[{videos:[{link:best.link,resolution:best.resolution,audio:best.audio&&best.audio.link?{link:best.audio.link}:null}]}]})});
+    out.push({title:{romaji:ti.romaji,english:ti.english||null},themes:th})});
+  return out}
 function one(pat){
-  return gql(prefixQuery(vcache,pat)).then(function(d){return prefixNodes(d)||[]}).catch(function(err){if(err&&err.rate)rateHit=true;return []})}
+  return atQuery(function(v){return prefixQuery(v,pat)},prefixNodes).then(compact).catch(function(err){if(err&&err.rate)rateHit=true;else lastApiErr=err;return []})}
+var lastApiErr=null;
 function letterPrefixes(k){
   var ls=shuffle(Object.keys(LETTERS)).slice(0,k);
   return ls.map(function(l){var p=pick(LETTERS[l]);if(Math.random()<.5)p+=pick(TAIL);return p})}
 /* Cada respuesta se entrega en cuanto llega (onEach), sin esperar a las demás. */
 function batch(k,onEach){
-  var pats=letterPrefixes(k),each=function(p){return one(p).then(function(l){if(onEach)onEach(l);return l})};
-  if(!vcache){
-    return discover(function(v){return prefixQuery(v,pats[0])},prefixNodes,0,[]).then(function(res){
-      vcache=res.v;if(onEach)onEach(res.list||[]);
-      return Promise.all(pats.slice(1).map(each))})}
-  return Promise.all(pats.map(each))}
+  return Promise.all(letterPrefixes(k).map(function(p){return one(p).then(function(l){if(onEach)onEach(l);return l})}))}
 function mapAnime(list){
   var out=[];
   (list||[]).forEach(function(a){
@@ -416,14 +505,38 @@ function collector(){
     mapAnime(nodes).forEach(function(s){if(!seenS[s.title]){seenS[s.title]=1;S.push(s)}})},
     addNames:function(arr){arr.forEach(function(n){if(n&&!seenN[norm(n)]){seenN[norm(n)]=1;N.push(n)}})}}}
 
-/* Modo al azar */
+/* Canciones oídas hace poco: se dejan para el final al elegir. */
+var HK="amq_recent_v1",recent=[];try{recent=JSON.parse(localStorage.getItem(HK)||"[]")||[]}catch(e){}
+function markPlayed(t){recent=recent.filter(function(x){return x!==t});recent.push(t);if(recent.length>120)recent=recent.slice(-120);try{localStorage.setItem(HK,JSON.stringify(recent))}catch(e){}}
+function choose(list,want){
+  var old={};recent.forEach(function(t){old[t]=1});
+  var fresh=list.filter(function(s){return !old[s.title]});
+  if(fresh.length>=want)return pickBalanced(fresh,want);
+  return shuffle(fresh.concat(shuffle(list.filter(function(s){return old[s.title]})).slice(0,want-fresh.length)))}
+
+/* Modo al azar, con despensa: mientras estás en el menú se guardan animes ya consultados; la partida sale de ahí al instante
+   y cada anime se usa una sola vez, así que la siguiente partida trae otros. */
+var bank=[],bankOk=cget("bank",7*864e5).then(function(b){if(Array.isArray(b))bank=b.concat(bank)});
+function bankSave(){if(bank.length>160)bank=bank.slice(-160);cput("bank",bank)}
+function usable(nodes){return mapAnime(nodes).length}
 function loadRandom(my){
-  var want=cfg.rounds+wantExtra(),K=Math.min(want+2,Object.keys(LETTERS).length),col=(liveCol=collector());
-  function round(t){
-    return batch(K,function(nodes){if(my===runId)col.add(nodes)}).then(function(){
-      if(my!==runId)return;
-      if(col.songs.length<want&&t<Math.ceil(want/15))return round(t+1)})}
-  return round(0).then(function(){return {songs:pickBalanced(col.songs,want),names:col.names}})}
+  var want=cfg.rounds+wantExtra(),col=(liveCol=collector()),all=[];
+  lastApiErr=null;
+  return bankOk.then(function(){
+    if(my!==runId)return {songs:[],names:[]};
+    all=bank;bank=[];col.add(all);
+    function round(t){
+      if(my!==runId||col.songs.length>=want||t>Math.ceil(want/12))return Promise.resolve();
+      var K=Math.min(Math.max(4,Math.ceil((want-col.songs.length)/1.4)),Object.keys(LETTERS).length);
+      return batch(K,function(nodes){all=all.concat(nodes);if(my===runId)col.add(nodes)}).then(function(){return round(t+1)})}
+    return round(0).then(function(){
+      var songs=my===runId?choose(col.songs,want):[],used={};
+      songs.forEach(function(s){used[s.title]=1});
+      /* Lo que no se usó vuelve a la despensa. */
+      var back={};bank.forEach(function(a){back[a.title.romaji]=1});
+      all.forEach(function(a){var t=a.title.romaji;if(!used[t]&&!back[t]){back[t]=1;bank.push(a)}});bankSave();
+      if(my===runId&&!songs.length&&lastApiErr)throw lastApiErr;
+      return {songs:songs,names:col.names}})})}
 
 /* Modo con filtros: género, años y popularidad salen de AniList; los temas, de AnimeThemes. */
 var AL="https://graphql.anilist.co";
@@ -436,8 +549,9 @@ function alQuery(page,tag){
   if(f)a.push("startDate_greater:"+(f*10000-1));
   if(t)a.push("startDate_lesser:"+((t+1)*10000));
   return "query{Page(page:"+page+",perPage:50){pageInfo{total} media("+a.join(",")+"){id title{romaji english}}}}"}
-function alPage(page,tag){
-  return tfetch(AL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:alQuery(page,tag)})})
+function alPage(page,tag){var q=alQuery(page,tag);return cached("al:"+q,864e5,function(){return alPageNet(q)})}
+function alPageNet(q){
+  return tfetch(AL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:q})})
   .catch(function(){throw new Error("No se pudo conectar con AniList")})
   .then(function(r){
     if(r.status===429){var e=new Error("AniList limita las consultas, espera un minuto");throw e}
@@ -458,33 +572,37 @@ function loadFiltered(my,tag){
     if(tag){}else if(cfg.fame==="pop")hi=Math.max(1,Math.ceil(pages*0.3));
     else if(cfg.fame==="rare")lo=Math.min(pages,Math.max(1,Math.floor(pages*0.5)));
     var order=[];for(var p=lo;p<=hi;p++)order.push(p);shuffle(order);
-    var tries=0;
+    var tries=0,lastErr=null;
     function step(){
-      if(my!==runId||col.songs.length>=Math.ceil(want*1.3)||!order.length||tries>=6)return Promise.resolve();
-      tries++;var pg=order.pop();
-      return (pg===1?Promise.resolve(first):alPage(pg,tag)).then(function(res){
-        if(my!==runId)return;
-        col.addNames(res.media.map(function(m){return m.title&&m.title.romaji}));
-        var ids=shuffle(res.media.map(function(m){return m.id}).filter(Boolean));
-        if(!ids.length)return step();
-        return fetchExt(ids).then(function(nodes){if(my!==runId)return;col.add(nodes);return step()})})}
-    return step().then(function(){return {songs:pickBalanced(col.songs,want),names:col.names}})})}
+      if(my!==runId||col.songs.length>=Math.ceil(want*1.3)||!order.length||tries>=4)return Promise.resolve();
+      tries++;
+      return Promise.all(order.splice(0,2).map(function(pg){
+        return (pg===1?Promise.resolve(first):alPage(pg,tag)).then(function(res){
+          if(my!==runId)return;
+          col.addNames(res.media.map(function(m){return m.title&&m.title.romaji}));
+          var ids=res.media.map(function(m){return m.id}).filter(Boolean);
+          if(ids.length)return fetchChunk(ids,"ANILIST").then(function(nodes){if(my===runId)col.add(nodes)})})
+        .catch(function(err){lastErr=err})})).then(function(){
+          if(lastErr&&(lastErr.rate||!col.songs.length))throw lastErr;
+          return step()})}
+    return step().then(function(){return {songs:choose(col.songs,want),names:col.names}})})}
 
 /* Famosos: los 450 más populares de MyAnimeList (lista "por popularidad") vía Jikan; luego se filtra aquí. */
 var TOPKEY="amq_top_v1_";
-function topGet(kind,p){try{var o=JSON.parse(localStorage.getItem(TOPKEY+kind+p)||"null");if(o&&Date.now()-o.t<7*864e5)return o.d}catch(e){}return null}
+function topGet(kind,p,any){try{var o=JSON.parse(localStorage.getItem(TOPKEY+kind+p)||"null");if(o&&(any||Date.now()-o.t<7*864e5))return o.d}catch(e){}return null}
 function topPut(kind,p,d){try{localStorage.setItem(TOPKEY+kind+p,JSON.stringify({t:Date.now(),d:d}))}catch(e){}}
 var jikanLast=0;
 function jikanPage(p){
   var c=topGet("mal",p);if(c)return Promise.resolve(c);
   var wait=Math.max(0,jikanLast+450-Date.now());jikanLast=Date.now()+wait;
-  return sleep(wait).then(function(){return jikanFetch(p,0)})}
+  /* Si MyAnimeList no responde, sirve la lista guardada aunque tenga más de 7 días. */
+  return sleep(wait).then(function(){return jikanFetch(p,0)}).catch(function(err){var o=topGet("mal",p,true);if(o)return o;throw err})}
 function jikanFetch(p,n){
-  return tfetch("https://api.jikan.moe/v4/top/anime?filter=bypopularity&sfw=true&limit=25&page="+p)
+  return tfetch("https://api.jikan.moe/v4/top/anime?filter=bypopularity&sfw=true&limit=25&page="+p,{},8000)
   .catch(function(){throw new Error("No se pudo conectar con MyAnimeList")})
   .then(function(r){
     if(r.status===429||r.status>=500){
-      if(n<2)return sleep(1500*(n+1)).then(function(){jikanLast=Date.now();return jikanFetch(p,n+1)});
+      if(n<1)return sleep(1200).then(function(){jikanLast=Date.now();return jikanFetch(p,n+1)});
       throw new Error("MyAnimeList respondió HTTP "+r.status)}
     return r.json().catch(function(){return {}}).then(function(j){
       var arr=j&&j.data;if(!arr||!arr.length)throw new Error("MyAnimeList no devolvió datos");
@@ -512,25 +630,30 @@ function topMatch(e,kind){
 function loadFamous(my,mode){
   var ranked=mode==="ranked",larp=mode==="larpers",nof=ranked||larp;
   function run(kind){
-    var want=cfg.rounds+wantExtra(),col=(liveCol=collector()),total=larp?(kind==="mal"?3:2):ranked?(kind==="mal"?20:10):(kind==="mal"?18:9),order=[],i,tries=0,maxTries=larp?3:ranked?(kind==="mal"?18:10):(kind==="mal"?14:9),pool=[];
+    var want=cfg.rounds+wantExtra(),col=(liveCol=collector()),mal=kind==="mal",order=[],i,pool=[],lastErr=null;
+    var total=larp?(mal?3:2):ranked?(mal?20:10):(mal?18:9),filt=!nof&&!!(cfg.genre||Number(cfg.from)||Number(cfg.to));
     for(i=1;i<=total;i++)order.push(i);shuffle(order);
-    var site=kind==="mal"?"MAL":"ANILIST",getP=kind==="mal"?jikanPage:alTopPage;
-    function flush(all){
-      if(!pool.length)return Promise.resolve();
-      var ids=pool.splice(0,40);
-      return fetchExt(ids,site).then(function(n){if(my!==runId)return;col.add(n);return all?flush(true):undefined})}
-    function step(){
-      if(my!==runId||col.songs.length>=Math.ceil(want*1.3)||!order.length||tries>=maxTries)return flush(true);
-      tries++;
-      var pg=order.pop();
-      return getP(pg).then(function(arr){
-        if(my!==runId)return;
-        /* Larpers: solo los 75 más populares (en AniList, la página 2 trae del 51 al 100). */
-        if(larp&&kind!=="mal"&&pg===2)arr=arr.slice(0,25);
-        col.addNames(arr.map(function(e){return e.r}));
-        arr.forEach(function(e){if(nof||topMatch(e,kind))pool.push(e.id)});
-        return (pool.length>=15?flush(false):Promise.resolve()).then(step)})}
-    return step().then(function(){return {songs:pickBalanced(col.songs,want),names:col.names}})}
+    var site=mal?"MAL":"ANILIST",getP=mal?jikanPage:alTopPage;
+    /* Varias páginas a la vez. Sin filtros, los temas de cada página se guardan y no se vuelven a pedir en 7 días. */
+    function wave(){
+      if(my!==runId||col.songs.length>=Math.ceil(want*1.3)||!order.length)return Promise.resolve();
+      return Promise.all(order.splice(0,filt?(mal?6:3):(mal?4:2)).map(function(pg){
+        return getP(pg).then(function(arr){
+          if(my!==runId)return;
+          /* Larpers: solo los 75 más populares (en AniList, la página 2 trae del 51 al 100). */
+          if(larp&&!mal&&pg===2)arr=arr.slice(0,25);
+          col.addNames(arr.map(function(e){return e.r}));
+          if(filt){arr.forEach(function(e){if(topMatch(e,kind))pool.push(e.id)});return}
+          return fetchChunk(arr.map(function(e){return e.id}),site).then(function(n){if(my===runId)col.add(n)})})
+        .catch(function(err){lastErr=err})}))
+      .then(function(){
+        var jobs=[];
+        while(pool.length)jobs.push(fetchExt(pool.splice(0,40),site).then(function(n){if(my===runId)col.add(n)},function(err){lastErr=err}));
+        return Promise.all(jobs)})
+      .then(function(){
+        if(lastErr&&(lastErr.rate||!col.songs.length))throw lastErr;
+        return wave()})}
+    return wave().then(function(){return {songs:choose(col.songs,want),names:col.names}})}
   return run("mal").catch(function(err){
     if(my!==runId||(err&&err.rate))throw err;
     return run("al")})}
@@ -559,23 +682,24 @@ function fetchAniList(user){
       (l.entries||[]).forEach(function(e){var m=e&&e.media;if(m&&m.id&&!seen[m.id]){seen[m.id]=1;out.push({id:m.id,romaji:m.title&&m.title.romaji||"",english:m.title&&m.title.english||""})}})});
     if(!out.length)throw new Error("Esa lista no tiene animes vistos (completados, en curso o en pausa)");
     listCache[key]=out;return out})})}
-var malSite=null;
+var malSite=null;try{malSite=localStorage.getItem("amq_malsite")||null}catch(e){}
+/* Un grupo fijo de animes: se guarda 7 días, así Ranked, Famosos, Larpers, filtros y listas repiten sin volver a consultar. */
+function fetchChunk(ids,site){
+  ids=ids.slice().sort(function(a,b){return a-b});
+  return cached("x:"+site+":"+ids.join(","),7*864e5,function(){return fetchExt(ids,site)})}
 function fetchExt(ids,site){
   if(site!=="MAL")return fetchExtSite(ids,"ANILIST");
   /* El nombre exacto de MyAnimeList en la API no está en la documentación que pude leer: se prueban dos. */
   var cands=malSite?[malSite]:["MAL","MYANIMELIST"];
   function go(i){
-    return fetchExtSite(ids,cands[i]).then(function(r){malSite=cands[i];return r},function(err){
+    return fetchExtSite(ids,cands[i]).then(function(r){if(malSite!==cands[i]){malSite=cands[i];try{localStorage.setItem("amq_malsite",malSite)}catch(e){}}return r},function(err){
       if(err&&!err.rate&&i<cands.length-1&&/site|enum|invalid|expected|value/i.test(err.message||""))return go(i+1);
       throw err})}
   return go(0)}
 function fetchExtSite(ids,site){
   var make=function(v){return "query{filterAnimeByExternalSite(site:"+site+",id:["+ids.join(",")+"]){"+sel(v)+"}}"};
   var ex=function(d){return d?d.filterAnimeByExternalSite:undefined};
-  var run=vcache
-    ?gql(make(vcache)).then(function(d){var l=ex(d);if(l===undefined)throw new Error("sin datos");return l||[]})
-    :discover(make,ex,0,[]).then(function(res){vcache=res.v;return res.list||[]});
-  return run.catch(function(err){
+  return atQuery(make,ex).then(compact).catch(function(err){
     if(err&&!err.rate&&/complex|deep/i.test(err.message)&&ids.length>4){
       var h=Math.ceil(ids.length/2);
       return Promise.all([fetchExtSite(ids.slice(0,h),site),fetchExtSite(ids.slice(h),site)]).then(function(a){return a[0].concat(a[1])})}
@@ -594,14 +718,19 @@ function fetchMAL(user){
 function loadFromLists(lists,my){
   var want=cfg.rounds+wantExtra(),errs=[],n=lists.length;
   return Promise.all(lists.map(function(l){
-    return (l.site==="mal"?fetchMAL(l.user):fetchAniList(l.user)).then(function(es){return shuffle(es.map(function(e){return {id:e.id,romaji:e.romaji}}))},
+    return (l.site==="mal"?fetchMAL(l.user):fetchAniList(l.user)).then(function(es){
+      /* Grupos fijos de unos 30 animes repartidos por ID: mezclan épocas y se reutilizan en la próxima partida. */
+      var N=1;while(N*40<es.length)N*=2;
+      var bs=[];for(var b=0;b<N;b++)bs.push([]);
+      es.forEach(function(e){bs[e.id%N].push(e)});
+      return shuffle(bs.filter(function(x){return x.length}))},
       function(err){errs.push(l.user+": "+(err&&err.message||"error"));return []})}))
   .then(function(pools){
     if(my!==runId)return {songs:[],names:[]};
     var active=pools.filter(function(p){return p.length}).length;
     if(!active)throw new Error(errs.join(" · ")||"Las listas no tienen animes vistos");
-    var cols=pools.map(function(){return collector()}),allNames=[],need=Math.ceil(want/active)+1;
-    pools.forEach(function(p){p.forEach(function(e){allNames.push(e.romaji)})});
+    var lastErr=null,cols=pools.map(function(){return collector()}),allNames=[],need=Math.ceil(want/active)+1;
+    pools.forEach(function(p){p.forEach(function(b){b.forEach(function(e){allNames.push(e.romaji)})})});
     liveCol={songs:[],names:allNames};
     function fair(){
       var out=[],seen={},ptr=cols.map(function(){return 0}),more=true;
@@ -617,24 +746,67 @@ function loadFromLists(lists,my){
       var jobs=[];
       cols.forEach(function(c,i){
         if(c.songs.length>=need||!pools[i].length)return;
-        var ids=pools[i].splice(0,Math.min(60,Math.max(need*3,12))).map(function(e){return e.id});
-        jobs.push(fetchExt(ids,lists[i].site==="mal"?"MAL":"ANILIST").then(function(nodes){
-          if(my!==runId)return;var before=c.songs.length;c.add(nodes);
-          for(var k=before;k<c.songs.length;k++)c.songs[k].from=lists[i].name||lists[i].user},function(){}))});
+        pools[i].splice(0,Math.max(1,Math.ceil((need-c.songs.length)/14))).forEach(function(bk){
+          jobs.push(fetchChunk(bk.map(function(e){return e.id}),lists[i].site==="mal"?"MAL":"ANILIST").then(function(nodes){
+            if(my!==runId)return;var before=c.songs.length;c.add(nodes);
+            for(var k=before;k<c.songs.length;k++)c.songs[k].from=lists[i].name||lists[i].user},function(err){lastErr=err}))})});
       if(!jobs.length)return Promise.resolve();
       return Promise.all(jobs).then(function(){if(my!==runId)return;liveCol.songs=fair();return step(t+1)})}
-    return step(0).then(function(){var out=fair();if(!out.length&&errs.length)throw new Error(errs.join(" · "));return {songs:shuffle(out),names:allNames}})})}
-function loadFromList(user,my){
-  var want=cfg.rounds+wantExtra();
-  return fetchAniList(user).then(function(entries){
-    if(my!==runId)return {songs:[],names:[]};
-    var pool=shuffle(entries.slice()),col=(liveCol=collector());
-    col.addNames(entries.map(function(e){return e.romaji}));
-    function step(t){
-      if(!pool.length||col.songs.length>=want||t>=3)return Promise.resolve();
-      var ids=pool.splice(0,Math.max(want*2,12)).map(function(e){return e.id});
-      return fetchExt(ids).then(function(nodes){if(my!==runId)return;col.add(nodes);return step(t+1)})}
-    return step(0).then(function(){return {songs:shuffle(col.songs).slice(0,want),names:col.names}})})}
+    return step(0).then(function(){
+      cols.forEach(function(c){var o=choose(c.songs,c.songs.length),old={};recent.forEach(function(t){old[t]=1});
+        o.sort(function(x,y){return (old[x.title]||0)-(old[y.title]||0)});c.songs.splice.apply(c.songs,[0,c.songs.length].concat(o))});
+      var out=fair();if(!out.length&&lastErr)throw lastErr;if(!out.length&&errs.length)throw new Error(errs.join(" · "));
+      /* Se mezclan solo las canciones de la partida; las de reserva van al final para no alterar el reparto. */
+      return {songs:shuffle(out.slice(0,cfg.rounds)).concat(out.slice(cfg.rounds)),names:allNames}})})}
+/* ---------- adelantar trabajo mientras estás en el menú ----------
+   Con los ajustes elegidos, la página busca ya las canciones de la próxima partida; Empezar usa ese resultado
+   (o se suma a la búsqueda si va a medias). Después completa de a poco la lista de Ranked. */
+var warm=null,warmT=0,warmBad="",topBusy=false,topDone=0;
+function pickLists(){
+  if(mpOn()&&mp.host){var seenL={};return mp.players.filter(function(p){return p.on&&p.list}).map(function(p){var l=parseListStr(p.list);if(l)l.name=p.name;return l}).filter(function(l){if(!l||seenL[l.site+l.user])return false;seenL[l.site+l.user]=1;return true})}
+  var own=myList();if(own)own.name=cfg.player||"";return own?[own]:[]}
+function isList(){return cfg.source==="list"||cfg.source==="lists"}
+function warmKey(){return JSON.stringify([cfg.source,cfg.otype,cfg.medium,cfg.rounds,cfg.source==="filter"?[cfg.genre,cfg.from,cfg.to,cfg.fame]:0,isList()?pickLists():0])}
+function loader(my,lists){
+  return lists?loadFromLists(lists,my):cfg.source==="larpers"?loadFamous(my,"larpers"):cfg.source==="yaoi"?loadFiltered(my,"Boys' Love"):cfg.source==="yuri"?loadFiltered(my,"Yuri"):cfg.source==="filter"?(cfg.fame==="pop"?loadFamous(my):loadFiltered(my)):loadRandom(my)}
+function idleMenu(){return !busy&&!document.hidden&&(!g||g.phase==="end")&&(view==="setup"||view==="mp"&&mpOn()&&mp.host)}
+function scheduleWarm(){clearTimeout(warmT);warmT=setTimeout(doWarm,900)}
+function doWarm(){
+  if(!idleMenu())return;
+  if(cfg.source==="random"){
+    if(warm){warm=null;runId++}
+    bankOk.then(function(){
+      if(!idleMenu())return;
+      var miss=cfg.rounds+wantExtra()+3-usable(bank);
+      if(miss<=0||stamps.length>45){warmTop();return}
+      if(bankFill)return;bankFill=true;
+      batch(Math.min(8,Math.max(3,Math.ceil(miss/1.4))),function(n){
+        var have={};bank.forEach(function(a){have[a.title.romaji]=1});
+        n.forEach(function(a){if(!have[a.title.romaji])bank.push(a)})}).then(function(){
+          bankFill=false;bankSave();if(++bankTries<8)scheduleWarm()})});
+    return}
+  var k=warmKey();
+  if(warm&&warm.key===k&&warm.my===runId&&Date.now()-warm.t<36e5){if(warm.done)warmTop();return}
+  if(k===warmBad)return;
+  var ls=isList()?pickLists():null;if(ls&&!ls.length)return;
+  var w=warm={key:k,my:++runId,t:Date.now(),done:false};
+  w.p=loader(w.my,ls);
+  w.p.then(function(r){w.done=true;if(!r||!r.songs.length){if(warm===w)warm=null;warmBad=k}else scheduleWarm()},function(){if(warm===w)warm=null;warmBad=k})}
+var bankFill=false,bankTries=0;
+/* Top 500: una página cada 2 s mientras no pasa nada más. En Ligero solo 4 por visita, para cuidar los datos. */
+function warmTop(){
+  if(topBusy||!idleMenu()||topDone>=(cfg.medium==="lite"?4:20)||stamps.length>40)return;
+  topBusy=true;
+  var pages=[];for(var i=1;i<=20;i++)pages.push(i);shuffle(pages);
+  function next(){
+    if(!pages.length){topDone=99;return Promise.resolve()}
+    if(!idleMenu()||topDone>=(cfg.medium==="lite"?4:20)||stamps.length>40)return Promise.resolve();
+    var before=stamps.length;
+    return jikanPage(pages.pop()).then(function(arr){return fetchChunk(arr.map(function(e){return e.id}),"MAL")}).then(function(){
+      if(stamps.length===before)return next();
+      topDone++;return sleep(2000).then(next)})}
+  next().then(function(){topBusy=false},function(){topBusy=false;topDone=99})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)scheduleWarm()});
 
 /* Ranked: top 500 de MyAnimeList, 20 canciones, 15 s, todos los temas. Los ajustes propios se guardan aparte y vuelven al terminar. */
 function rkRestore(){if(rkStash){cfg.time=rkStash.time;cfg.rounds=rkStash.rounds;cfg.otype=rkStash.otype;rkStash=null}}
@@ -646,16 +818,18 @@ function begin(ranked){
   /* Desbloquea la reproducción en iOS: debe ocurrir dentro del toque del usuario. */
   [vA,vB].forEach(function(el){try{el._song=null;el.muted=false;el.src=SILENT;var pp=el.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}});
   var lists=null;
-  if(!ranked&&(cfg.source==="list"||cfg.source==="lists")){
-    if(mpOn()&&mp.host){var seenL={};lists=mp.players.filter(function(p){return p.on&&p.list}).map(function(p){var l=parseListStr(p.list);if(l)l.name=p.name;return l}).filter(function(l){if(!l||seenL[l.site+l.user])return false;seenL[l.site+l.user]=1;return true})}
-    else{var own=myList();if(own)own.name=cfg.player||"";lists=own?[own]:[]}
+  if(!ranked&&isList()){
+    lists=pickLists();
     if(!lists.length){status=mpOn()?"Ningún jugador agregó su lista. Cada uno la pone en su pantalla de inicio (tocando su nombre).":"Agrega tu usuario de AniList o MyAnimeList tocando tu nombre arriba.";render();return}}
-  busy=true;status="";rateHit=false;liveCol=null;liteBytes=0;var my=++runId;
+  clearTimeout(warmT);warmBad="";bankTries=0;
+  /* Si el menú ya adelantó esta misma partida, se usa ese resultado. */
+  var pre=!ranked&&warm&&warm.my===runId&&warm.key===warmKey()&&Date.now()-warm.t<36e5?warm:null;warm=null;
+  busy=true;status="";rateHit=false;liteBytes=0;if(!pre)liveCol=null;var my=pre?pre.my:++runId;
   /* La búsqueda de canciones corre detrás de la pantalla de preparación. */
   g={queue:[],names:[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:true,loadedAt:0,ranked:ranked};
   render();
   g.prepTimer=setInterval(prepTick,150);
-  var load=ranked?loadFamous(my,"ranked"):lists?loadFromLists(lists,my):cfg.source==="larpers"?loadFamous(my,"larpers"):cfg.source==="yaoi"?loadFiltered(my,"Boys' Love"):cfg.source==="yuri"?loadFiltered(my,"Yuri"):cfg.source==="filter"?(cfg.fame==="pop"?loadFamous(my):loadFiltered(my)):loadRandom(my);
+  var load=pre?pre.p:ranked?loadFamous(my,"ranked"):loader(my,lists);
   load.then(function(res){
     if(my!==runId)return;
     if(!res.songs.length){
@@ -675,22 +849,22 @@ function gotSongs(res){
   if(mpOn()&&mp.host&&!g.mp){busy=false;g.loading=false;mpPublish(res);return}
   songs=res.songs;names=res.names;busy=false;
   g.queue=res.songs.slice(0,cfg.rounds);g.spares=res.songs.slice(cfg.rounds);g.names=res.names;g.loading=false;g.loadedAt=performance.now();
-  liteAhead();preloadSong(g.queue[0])}
-function wantExtra(){return cfg.medium==="lite"&&!mpOn()?5:0}
+  liteAhead();ckStart();preloadSong(g.queue[0])}
+function wantExtra(){return 5}
 function liteAhead(){if(cfg.medium!=="lite"||rangeOK===false||!g)return;lmStart();if(LM)return;var q=g.queue;if(q[0]&&q[1])getBlob(q[0].sources[0]).then(function(){if(g&&g.queue===q)getBlob(q[1].sources[0])})}
 function dataNote(){return cfg.medium==="lite"&&liteBytes?'<p class="hint">Datos usados en canciones: '+(liteBytes/1048576).toFixed(1).replace(".",",")+' MB'+(rangeOK===false?' (este servidor no permitió descargar por partes)':'')+'</p>':''}
 /* Empieza con las canciones que ya llegaron si la búsqueda se alarga. */
 function partialStart(){
   if(!g||!g.loading||!liveCol||!liveCol.songs.length)return false;
   runId++;
-  gotSongs({songs:pickBalanced(liveCol.songs.slice(),cfg.rounds),names:liveCol.names.slice()});
+  gotSongs({songs:choose(liveCol.songs.slice(),cfg.rounds+wantExtra()),names:liveCol.names.slice()});
   return true}
 function loadFail(msg){
   runId++;busy=false;if(g){clearInterval(g.prepTimer);g=null}
   status=msg;render()}
 function cancelLoad(){runId++;busy=false;status="";render()}
 function pauseAll(){[vA,vB].forEach(function(el){try{el.pause()}catch(e){}});document.body.classList.remove("playing")}
-function quit(){lmStop();if(g&&g.mp){mpLeave();return}rkRestore();runId++;busy=false;if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer)}view=mpOn()?"mp":"setup";g=null;pauseAll();status="";render()}
+function quit(){lmStop();ckStop();if(g&&g.mp){mpLeave();return}rkRestore();runId++;busy=false;if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer)}view=mpOn()?"mp":"setup";g=null;pauseAll();status="";render()}
 
 /* ---------- partida ---------- */
 function prepTick(){
@@ -709,7 +883,7 @@ function prepTick(){
   var ready=songReady(el,g.queue[0]),lite=cfg.medium==="lite",waited=now-g.loadedAt,waitLeft=Math.ceil((LITE_MAX-waited)/1000);
   if(n)n.textContent=g.queue.length+"/"+cfg.rounds;
   if(b)b.style.transform="scaleX(1)";
-  lmStatus();
+  dlStatus();
   if(lite&&lmOn()&&!ready){
     /* Con el gestor se espera a que la primera esté completa; tras 60 s se puede empezar igual. */
     var pc=Math.round(lmProgress(g.queue[0])*100);
@@ -741,12 +915,12 @@ function songReady(el,s){
   if(lmOn()){var le=LM.st.get(s);return !!le&&(le.state==="bad"||le.state==="ok"&&/^blob:/.test(el.currentSrc||el.src||"")&&(el._metaDone||el.readyState>=1))}
   var need=cfg.time+2,d=el.duration;
   return el.readyState>=4||bufEnd(el)>=Math.min(need,isFinite(d)&&d>0?d-0.5:need)}
-var LITE_MAX=15000,LITE_MIN=10000;
+var LITE_MAX=15000,LITE_MIN=10000,REV_MIN=5000;
 function resetEl(el,song){el._srcIdx=0;el._song=song;el._metaDone=false;el._seeked=false;el._cs=0;el._ce=null;el._preloading=false;el._ready=false}
 function nextRound(){
   clearInterval(g.revTimer);
   g.i++;
-  if(g.i>=g.queue.length){g.phase="end";lmStop();saveScore();rkRestore();cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);pauseAll();render();return}
+  if(g.i>=g.queue.length){g.phase="end";lmStop();ckStop();saveScore();rkRestore();cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);pauseAll();render();return}
   var s=g.queue[g.i];g.song=s;g.limit=cfg.time;g.autoRef=false;g.answer=null;g.last=null;g.preDone=false;
   if(cfg.mode==="mc"){
     g.opts=s.opts&&s.opts.length?s.opts.slice():shuffle([s.title].concat(pickWrong(s.title,g.names,3)));g.correctIdx=g.opts.indexOf(s.title)}
@@ -853,18 +1027,78 @@ function lmVerify(song,e,k,u){
   v.addEventListener("error",function(){fin(false)});
   setTimeout(function(){fin(true)},5000);
   v.src=u;try{v.load()}catch(x){}}
-function lmBad(song,e,k){
-  /* Ninguna versión sirve: en una partida de una persona se cambia por una canción de reserva. */
-  if(g&&!g.mp&&g.spares&&g.spares.length&&k>g.i&&g.queue[k]===song){
-    var sp=g.spares.shift();g.queue[k]=sp;LM.st.delete(song);lmSettle(e,null);g.swapped=(g.swapped||0)+1;lmPump();return}
-  e.state="bad";lmSettle(e,null)}
+function lmBad(song,e,k){e.state="bad";songBad(song,k);lmSettle(e,null)}
+/* Una canción que no puede sonar en este teléfono: solo, se cambia aquí por una de reserva;
+   en una sala se avisa al servidor, que la cambia para todos (así todos escuchan lo mismo). */
+function songBad(song,k){
+  if(!g||g.queue[k]!==song||k<=g.i)return;
+  if(g.mp){if(!song._reported){song._reported=true;mpSend({t:"bad",i:k,title:song.title})}return}
+  if(!g.spares||!g.spares.length)return;
+  var sp=g.spares.shift();g.queue[k]=sp;g.swapped=(g.swapped||0)+1;
+  dlForget(song);
+  if(idle()._song===song)preloadSong(sp);
+  if(LM)lmPump();if(CK)ckPump()}
+function dlForget(song){
+  if(LM){var oe=LM.st.get(song);if(oe){try{if(oe.ctrl)oe.ctrl.abort()}catch(x){}LM.st.delete(song);lmSettle(oe,null)}}
+  if(CK){var ce=CK.st.get(song);if(ce){try{if(ce.ctrl)ce.ctrl.abort()}catch(x){}CK.st.delete(song)}}}
+/* ---------- Audio y Video: revisión de las 5 próximas canciones ----------
+   No descarga las canciones: pide solo 2 bytes de cada enlace para saber si existe y responde.
+   Un enlace roto se quita de la lista de esa canción; si no queda ninguno, se cambia por una de reserva. */
+var CK=null;
+function ckStart(){ckStop();if(cfg.medium==="lite"||!g)return;CK={g:g,st:new Map(),off:false};CK.timer=setInterval(ckPump,1000);ckPump()}
+function ckStop(){if(!CK)return;clearInterval(CK.timer);CK.st.forEach(function(e){try{if(e.ctrl)e.ctrl.abort()}catch(x){}});CK=null}
+function ckPump(){
+  if(!CK||CK.g!==g||!g){ckStop();return}
+  if(CK.off){dlStatus();return}
+  var q=g.queue,cur=Math.max(0,g.i),now=performance.now(),active=0;
+  CK.st.forEach(function(e){if(e.state==="load")active++});
+  for(var k=cur;k<Math.min(q.length,cur+5);k++){
+    var song=q[k],e=CK.st.get(song);
+    if(!e){e={state:"wait",tries:0};CK.st.set(song,e)}
+    if(e.state==="load"&&now-e.start>15000){e.state="wait";e.tries++;try{e.ctrl.abort()}catch(x){}active--}
+    if(e.state==="wait"&&e.tries>=3)e.state="ok";
+    if(e.state!=="wait"||active>=3)continue;
+    ckOne(song,e,k);active++}
+  dlStatus()}
+function ckOne(song,e,k){
+  var srcs=song.sources.filter(function(u){return canPlay(u)});
+  if(!srcs.length){e.state="bad";songBad(song,k);return}
+  var url=srcs[0],ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  e.state="load";e.start=performance.now();e.ctrl=ctrl;
+  var opts={headers:{Range:"bytes=0-1"}};if(ctrl)opts.signal=ctrl.signal;
+  window.fetch(url,opts).then(function(r){
+    /* Solo hacían falta las cabeceras: se corta para no bajar el archivo. */
+    try{if(ctrl)ctrl.abort()}catch(x){}
+    if(!CK||CK.st.get(song)!==e||e.state!=="load")return;
+    if(r.ok||r.status===416){e.state="ok"}
+    else if(r.status===404||r.status===410||r.status===403){
+      var ix=song.sources.indexOf(url);
+      if(ix>=0&&!(media._song===song&&g.curSrc===url))song.sources.splice(ix,1);
+      e.state="wait";e.tries=0;
+      if(!song.sources.length){e.state="bad";songBad(song,k)}}
+    else{e.state="wait";e.tries++}
+    dlStatus()})
+  .catch(function(err){
+    if(!CK||CK.st.get(song)!==e||e.state!=="load")return;
+    if(err&&err.name==="AbortError")return;
+    /* El navegador no deja revisar ese servidor: se sigue sin revisión. */
+    if(err instanceof TypeError){CK.off=true;e.state="ok";return}
+    e.state="wait";e.tries++})}
+function dlStatus(){
+  var el=$("#lmStat");if(!el||!g)return;
+  var q=g.queue,cur=Math.max(0,g.i),ready=0,tot=0,t="";
+  if(LM)return lmStatus();
+  if(CK&&!CK.off){for(var k=cur;k<Math.min(q.length,cur+5);k++){tot++;var e=CK.st.get(q[k]);if(e&&e.state==="ok")ready++}
+    t="Canciones revisadas: "+ready+" de "+tot}
+  if(g.swapped)t+=(t?" · ":"")+g.swapped+" cambiada"+(g.swapped>1?"s":"")+" por no poder sonar";
+  if(el.textContent!==t)el.textContent=t;el.hidden=!t}
 function lmProgress(song){var e=LM&&LM.st.get(song);if(!e)return 0;if(e.state==="ok")return 1;return e.need?Math.min(.99,e.got/e.need):0}
 function lmStatus(){
   var el=$("#lmStat");if(!el||!LM||!g)return;
   var cur=lmCur(),q=g.queue,ready=0,tot=0;
   for(var k=cur;k<Math.min(q.length,cur+LM_N);k++){tot++;var e=LM.st.get(q[k]);if(e&&e.state==="ok")ready++}
   var t="Canciones descargadas: "+ready+" de "+tot+(g.swapped?" · "+g.swapped+" cambiada"+(g.swapped>1?"s":"")+" por no poder sonar":"");
-  if(el.textContent!==t)el.textContent=t}
+  if(el.textContent!==t)el.textContent=t;el.hidden=!t}
 function setSrc(el,url,play){
   el._want=url;
   if(lmOn()&&el._song){
@@ -913,8 +1147,7 @@ function pauseUI(){
 /* «Recargar»: pide de nuevo la canción a AnimeThemes (enlaces frescos y otras calidades) y la vuelve a cargar. */
 function freshSources(s){
   var make=function(v){return "query{animeConnection(filter:{titleLike:"+JSON.stringify(s.title)+"},pagination:{first:3}){nodes{"+sel(v)+"}}}"};
-  var run=vcache?gql(make(vcache)).then(prefixNodes):discover(make,prefixNodes,0,[]).then(function(r){vcache=r.v;return r.list});
-  return run.then(function(nodes){
+  return atQuery(make,prefixNodes).then(function(nodes){
     var out=[],aud=[],vid=[];
     (nodes||[]).forEach(function(a){
       if(!a||!a.title||a.title.romaji!==s.title)return;
@@ -967,15 +1200,18 @@ function tick(){
   if(!g.started){
     /* El reloj arranca cuando el sonido empieza de verdad (o a los 8 s si no llega a sonar). */
     if(!g.pausedAt&&performance.now()-g.t0>8000)startClock();
-    else{var b0=$("#bar"),n0=$("#timeTxt");if(b0)b0.style.transform="scaleX(1)";if(n0)n0.textContent=String(g.limit);g.raf=requestAnimationFrame(tick);return}}
+    else{var b0=$("#bar"),n0=$("#timeTxt");if(b0)b0.style.transform="scaleX(0)";if(n0)n0.textContent=String(g.limit);g.raf=requestAnimationFrame(tick);return}}
   var left=Math.max(0,(g.deadline-nowEff())/1000);
   var sl=$("#slow");if(sl){sl.hidden=!(g.stallAt&&performance.now()-g.stallAt>2000);var sb=sl.querySelector("button");if(sb)sb.hidden=!g.autoRef}
   if(!g.started&&!g.pausedAt&&!g.autoRef&&!g.refreshing&&performance.now()-g.t0>6000){g.autoRef=true;refreshSong()}
   /* Si se queda cargando más de 6 s, se recarga sola una vez; el botón solo aparece si eso no basta. */
   if(g.stallAt&&!g.autoRef&&!g.refreshing&&performance.now()-g.stallAt>6000){g.autoRef=true;refreshSong()}
   var bar=$("#bar"),num=$("#timeTxt");
-  if(bar)bar.style.transform="scaleX("+(left/g.limit)+")";
-  if(num)num.textContent=String(Math.ceil(left));
+  var fr=1-left/g.limit,sec=String(Math.ceil(left)),pn=ptsAt(fr),ck=$("#clock"),ln=$("#lnum");
+  if(bar)bar.style.transform="scaleX("+fr+")";
+  if(num&&num.textContent!==sec)num.textContent=sec;
+  if(ck)ck.classList.toggle("hurry",left<=Math.min(5,g.limit*.34));
+  if(ln&&ln._p!==pn){ln._p=pn;ln.querySelectorAll("span").forEach(function(x){var p=+x.getAttribute("data-p");x.className=p===pn?"on":p>pn?"gone":""})}
   if(left<=0){finishRound("timeout");return}
   g.raf=requestAnimationFrame(tick)}
 function finishRound(kind,payload){
@@ -986,13 +1222,13 @@ function finishRound(kind,payload){
   else if(kind==="mc"){g.answer=g.opts[payload];ok=payload===g.correctIdx}
   else g.answer="";
   /* Puntos por rapidez: 5 en el primer 15 % del tiempo, 4 hasta el 40 %, 3 hasta el 65 %, 2 hasta el 80 %, 1 después. */
-  var frac=1-left/g.limit,pts=ok?(frac<0.15?5:frac<0.40?4:frac<0.65?3:frac<0.80?2:1):0;
+  var frac=1-left/g.limit,pts=ok?ptsAt(frac):0;
   g.score+=pts;g.last={ok:ok,pts:pts,kind:kind};g.results.push({title:g.song.title,ok:ok,pts:pts});
-  statAdd(g.song.title,ok);
+  statAdd(g.song.title,ok);markPlayed(g.song.title);
   if(g.mp){mpSend({t:"answer",i:g.i,ok:ok,pts:pts,ans:g.answer||""});g.phase="wait";render();return}
   g.phase="reveal";g.revT0=performance.now();
   clearInterval(g.revTimer);
-  if(cfg.medium==="lite"&&g.i<g.queue.length-1){
+  if(g.i<g.queue.length-1){
     if(!g.preDone){g.preDone=true;clearTimeout(g.preTimer);preloadNext()}
     g.revTimer=setInterval(revTick,250)}
   if(cfg.medium==="lite")media._ce=null;
@@ -1002,11 +1238,13 @@ function finishRound(kind,payload){
 function revTick(){
   var bt=$("#nextBtn");
   if(!g||g.phase!=="reveal"){if(g)clearInterval(g.revTimer);return}
-  /* Ligero: al menos 10 s escuchando la canción revelada mientras baja la siguiente (hasta 15 s más si aún no está). */
-  var nx=g.queue[g.i+1],cap=lmOn()?60000:LITE_MAX,t=performance.now()-g.revT0,ok=t>=LITE_MIN&&(songReady(idle(),nx)||t>=LITE_MIN+cap);
-  lmStatus();
+  /* Pausa mínima con la canción revelada sonando (Ligero 10 s, Audio y Video 5 s) mientras carga la siguiente;
+     luego espera a que esté lista (Ligero con descargas hasta 60 s, si no 15 s; Audio y Video 20 s). */
+  var lite=cfg.medium==="lite",nx=g.queue[g.i+1],minW=lite?LITE_MIN:REV_MIN,cap=lite?(lmOn()?60000:LITE_MAX):20000;
+  var t=performance.now()-g.revT0,ok=t>=minW&&(songReady(idle(),nx)||t>=minW+cap);
+  dlStatus();
   if(ok){clearInterval(g.revTimer);if(bt){bt.disabled=false;bt.textContent="Siguiente"}return}
-  if(bt){bt.disabled=true;bt.textContent=t<LITE_MIN?"Siguiente en "+Math.ceil((LITE_MIN-t)/1000)+" s":"Cargando la siguiente…"+(lmOn()?" "+Math.round(lmProgress(nx)*100)+" %":"")}}
+  if(bt){bt.disabled=true;bt.textContent=t<minW?"Siguiente en "+Math.ceil((minW-t)/1000)+" s":"Cargando la siguiente…"+(lmOn()?" "+Math.round(lmProgress(nx)*100)+" %":"")}}
 function setupEl(el){
   el.addEventListener("loadedmetadata",function(){
     var dur=el.duration;if(!isFinite(dur))return;
@@ -1062,27 +1300,30 @@ function catHint(){
     catState==="error"?"No se pudo cargar el catálogo completo; las sugerencias serán limitadas.":""}
 function loadCatCache(){
   try{var j=JSON.parse(localStorage.getItem(CAT_KEY)||"null");
-    if(j&&j.done&&Array.isArray(j.l)&&j.l.length>50&&Date.now()-j.t<7*864e5){catalog=j.l.map(function(x){return mkEntry(x[0],x[1])});catState="done";return true}}catch(e){}
+    if(j&&j.done&&Array.isArray(j.l)&&j.l.length>50&&Date.now()-j.t<7*864e5){catalog=j.l.map(function(x){return mkEntry(x[0],x[1])});catState="done";return true}
+    if(j&&!j.done&&j.c&&Array.isArray(j.l)&&Date.now()-j.t<864e5){catalog=j.l.map(function(x){return mkEntry(x[0],x[1])});catCursor=j.c;catPages=j.p||0;catResumed=true}}catch(e){}
   return false}
-function saveCatCache(){try{localStorage.setItem(CAT_KEY,JSON.stringify({t:Date.now(),done:true,l:catalog.map(function(c){return [c.r,c.e]})}))}catch(e){}}
+var catResumed=false;
+function saveCatCache(){try{localStorage.setItem(CAT_KEY,JSON.stringify({t:Date.now(),done:catState==="done",c:catCursor,p:catPages,l:catalog.map(function(c){return [c.r,c.e]})}))}catch(e){}}
 function maybeCatalog(){
   if(cfg.mode!=="type"||catState!=="idle")return;
   if(loadCatCache()){catHint();return}
   catState="loading";catHint();catStep()}
 function catStep(){
   if(catState!=="loading")return;
-  if(busy||(g&&g.phase==="prep")||(cfg.medium==="lite"&&g&&g.phase!=="end")||stamps.length>30)return sleep(1500).then(catStep);
+  if(busy||(warm&&!warm.done)||bankFill||(g&&g.phase==="prep")||(cfg.medium==="lite"&&g&&g.phase!=="end")||stamps.length>30)return sleep(1500).then(catStep);
   var q="query{animeConnection(pagination:{first:"+catSize+(catCursor?",after:"+JSON.stringify(catCursor):"")+"}){pageInfo{hasNextPage endCursor} nodes{title{romaji"+(catEng?" english":"")+"}}}}";
   return gql(q).then(function(d){
     var c=d&&d.animeConnection;if(!c||!c.nodes)throw new Error("sin datos");
     c.nodes.forEach(function(n){var t=n&&n.title;if(t&&t.romaji)catalog.push(mkEntry(t.romaji,t.english))});
     var pi=c.pageInfo||{};
     catHint();
-    if(pi.hasNextPage&&pi.endCursor&&++catPages<150){catCursor=pi.endCursor;return sleep(1200).then(catStep)}
+    if(pi.hasNextPage&&pi.endCursor&&++catPages<150){catCursor=pi.endCursor;catResumed=false;if(catPages%5===0)saveCatCache();return sleep(1200).then(catStep)}
     catState="done";saveCatCache();catHint()})
   .catch(function(err){
     if(err&&err.rate)return sleep(61000).then(catStep);
     if(err&&err.net){catState="error";catHint();return}
+    if(catResumed){catResumed=false;catalog=[];catCursor=null;catPages=0;return sleep(800).then(catStep)}
     if(catEng)catEng=false;else if(catSize>25)catSize=Math.max(25,catSize>>1);else{catState="error";catHint();return}
     return sleep(800).then(catStep)})}
 function suggest(text){
@@ -1203,7 +1444,7 @@ function mpConnect(code,create){
     setTimeout(function(){if(mp.state==="reconnecting")mpConnect(mp.code,false)},Math.min(6000,1000*mp.tries))}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&mp.state==="reconnecting"&&!mp.ws)mpConnect(mp.code,false)});
 function mpLeave(msg){
-  chatOpen(false);var cl=$("#chatList");if(cl)cl.innerHTML="";mp.chat=[];mp.unread=0;
+  lmStop();ckStop();chatOpen(false);var cl=$("#chatList");if(cl)cl.innerHTML="";mp.chat=[];mp.unread=0;
   mp.leaving=true;var ws=mp.ws;mp.ws=null;clearInterval(mp.ping);try{if(ws)ws.close(1000)}catch(e){}
   if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer);clearInterval(g.mpTimer)}
   if(g&&g.mp)loadCfg();
@@ -1217,13 +1458,14 @@ function mpMsg(m){
     if(g&&g.mp&&(g.phase==="round"||g.phase==="wait")){g.srvPaused=!!m.paused;if(m.paused&&!g.pausedAt)setPaused(true,m.pauseBy);else if(m.paused&&g.pausedAt&&m.pauseBy){g.pauseWho=m.pauseBy;pauseUI()}else if(!m.paused&&g.pausedAt&&!g.refreshing)setPaused(false)}
     if(!g||!g.mp){if(view==="mp"&&!g)render();else mpStatus()}else mpStatus();return}
   if(m.t==="game")return mpGame(m);
+  if(m.t==="swap")return mpSwap(m);
   if(m.t==="react")return mpReact(m);
   if(m.t==="tomato")return mpTomato(m);
   if(m.t==="chat")return chatAdd(m,true);
   if(m.t==="chatlog"){mp.chat=[];(m.list||[]).forEach(function(x){chatAdd(x,false)});return}
   if(m.t==="go")return mpGo(m.i);
   if(m.t==="reveal")return mpReveal(m);
-  if(m.t==="lobby"){if(g&&g.mp){mpStop();loadCfg();g=null;pauseAll()}view="mp";render()}}
+  if(m.t==="lobby"){if(g&&g.mp){mpStop();lmStop();ckStop();loadCfg();g=null;pauseAll()}view="mp";render()}}
 function mpStop(){if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer);clearInterval(g.mpTimer)}}
 /* El anfitrión ya tiene las canciones: las manda a la sala. */
 function mpPublish(res){
@@ -1231,7 +1473,8 @@ function mpPublish(res){
     var o={title:s.title,aliases:s.aliases,aud:s.aud,vid:s.vid,themeSlug:s.themeSlug,from:s.from||""};
     if(cfg.mode==="mc")o.opts=shuffle([s.title].concat(pickWrong(s.title,res.names,3)));
     return o});
-  mpSend({t:"start",songs:list,names:res.names.slice(0,300),cfg:{mode:cfg.mode,time:cfg.time,otype:cfg.otype,rounds:list.length}});
+  var main=list.slice(0,cfg.rounds),spares=list.slice(cfg.rounds);
+  mpSend({t:"start",songs:main,spares:spares,names:res.names.slice(0,300),cfg:{mode:cfg.mode,time:cfg.time,otype:cfg.otype,rounds:main.length}});
   g.sending=true}
 var REACTS=[["✨","Aura"],["😎","EZ"],["🤢","Bodrio"]];
 function reactsHTML(){return '<div class="reacts">'+REACTS.map(function(r,k){return '<button type="button" data-act="react" data-e="'+k+'" aria-label="'+r[1]+'"><b>'+r[0]+'</b>'+r[1]+'</button>'}).join("")+'</div>'}
@@ -1301,16 +1544,26 @@ function stripSync(){
     t.classList.toggle("done",!!(mode==="ans"?p.ans:(g.phase==="reveal"&&g.tap<=g.i?false:p.ready)));
     t.title=p.name+" · "+p.score+" pts"});
   el.querySelectorAll(".pt").forEach(function(x){if(!seen[x.getAttribute("data-pid")])x.remove()})}
+function mpSong(s){
+  var src=(cfg.medium!=="video"?[s.aud,s.vid]:[s.vid]).filter(Boolean);
+  src.sort(function(x,y){return canPlay(y)-canPlay(x)});
+  return {title:s.title,aliases:s.aliases||"",remote:true,sources:src,themeSlug:s.themeSlug||"",opts:s.opts,from:s.from||""}}
+/* La sala cambió una canción que no podía sonar en algún teléfono por una de reserva: todos la cambian igual. */
+function mpSwap(m){
+  if(!g||!g.mp||!m.song)return;
+  var k=m.i,old=g.queue[k];if(!old)return;
+  var ns=mpSong(m.song);g.queue[k]=ns;g.swapped=(g.swapped||0)+1;
+  dlForget(old);
+  if(g.sent)delete g.sent[k];
+  if(idle()._song===old)preloadSong(ns);
+  if(LM)lmPump();if(CK)ckPump()}
 function mpGame(m){
   if(g&&g.mp&&g.gid===m.gid)return;
   mpStop();runId++;busy=false;
   ["mode","time","otype"].forEach(function(k){if(m.cfg&&m.cfg[k]!==undefined)cfg[k]=m.cfg[k]});
-  var q=m.songs.map(function(s){
-    var src=(cfg.medium!=="video"?[s.aud,s.vid]:[s.vid]).filter(Boolean);
-    src.sort(function(x,y){return canPlay(y)-canPlay(x)});
-    return {title:s.title,aliases:s.aliases||"",remote:true,sources:src,themeSlug:s.themeSlug||"",opts:s.opts,from:s.from||""}});
+  var q=m.songs.map(mpSong);
   g={mp:true,gid:m.gid,queue:q,names:m.names||[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:false,loadedAt:performance.now(),tap:-1,sent:{}};
-  liteBytes=0;view="mp";liteAhead();preloadSong(q[0]);render();
+  liteBytes=0;view="mp";liteAhead();ckStart();preloadSong(q[0]);render();
   g.mpTimer=setInterval(mpTick,300)}
 function mpWant(){if(!g||!g.mp)return -1;if(g.phase==="prep")return 0;if(g.phase==="reveal"&&!g.final)return g.i+1;return -1}
 /* «Listo»: el toque desbloquea el reproductor en iOS para que la ronda pueda sonar cuando empiece. */
@@ -1325,7 +1578,7 @@ function mpTick(){
   var want=mpWant();
   if(want>=0&&g.tap===want&&!g.sent[want]){
     var el=idle();
-    var waitLite=cfg.medium==="lite"&&want>0&&performance.now()-(g.revT0||0)<LITE_MIN;
+    var waitLite=want>0&&performance.now()-(g.revT0||0)<(cfg.medium==="lite"?LITE_MIN:REV_MIN);
     if(!waitLite&&(songReady(el,g.queue[want])||el.error||performance.now()-g.tapT>(cfg.medium==="lite"?(lmOn()?60000:15000):10000))){if(mpSend({t:"ready",i:want}))g.sent[want]=1}}
   mpStatus()}
 function mpGo(i){
@@ -1338,7 +1591,8 @@ function mpReveal(m){
   if(g.phase==="round"&&g.i===m.i)finishRound("timeout");
   if(g.revealed===m.i)return;
   g.revealed=m.i;g.mpRes=m.res||{};g.final=!!m.final;g.phase="reveal";g.revT0=performance.now();
-  if(cfg.medium==="lite"){media._ce=null;if(!g.final){clearTimeout(g.preTimer);preloadNext()}}
+  if(cfg.medium==="lite")media._ce=null;
+  if(!g.final&&!g.preDone){g.preDone=true;clearTimeout(g.preTimer);preloadNext()}
   if(g.refreshing){g.refreshing=false;clearTimeout(g.refT);try{media.muted=false}catch(e){}}
   g.pausedAt=0;
   if(media.paused){var p=media.play();if(p&&p.catch)p.catch(function(){})}
@@ -1366,14 +1620,15 @@ function standHTML(mode){
     var said="";if(mode==="res"){var rr=g&&g.mpRes&&g.mpRes[p.id];said='<small>'+(rr?(rr.ans?'«'+esc(rr.ans)+'»':'sin respuesta'):'no respondió')+'</small>'}
     return '<li'+(p.id===mp.id?' class="me"':'')+'><span class="rk">'+(k+1)+'</span><span class="who">'+avHTML(p,26)+'<span class="nmx"><b>'+esc(p.name)+(p.id===mp.hostId?' ★':'')+(oldV(p)?' ⚠':'')+'</b>'+said+'</span></span>'+st+'<span class="pt">'+p.score+'</span></li>'}).join("")+'</ul>'}
 function mpStatus(){
-  pauseUI();stripSync();
+  pauseUI();stripSync();dlStatus();
+  var hp=$("#hudPlace");if(hp&&g&&g.mp){var pt0=placeTxt();if(pt0&&hp.textContent!==pt0+" lugar")hp.textContent=pt0+" lugar"}
   var box=$("#mpBox");
   if(box&&g&&g.mp){var mode=g.phase==="round"||g.phase==="wait"?"ans":g.phase==="reveal"&&g.tap>g.i?"ready":g.phase==="prep"?"ready":"res";var hh=standHTML(mode);if(box._h!==hh){box._h=hh;box.innerHTML=hh}}
   var rc=$("#mpConn");if(rc)rc.hidden=mp.state!=="reconnecting";
   var fb=$("#mpForce");
   if(fb){var want=mpWant(),nready=mp.players.filter(function(p){return p.ready}).length;fb.hidden=!(mp.host&&want>=0&&g.sent[want]&&nready>=1&&performance.now()-g.tapT>8000)}
   var rb=$("#mpReadyBtn");
-  if(rb&&g){var w=mpWant();if(g.tap===w){var lw=cfg.medium==="lite"&&w>0?LITE_MIN-(performance.now()-(g.revT0||0)):0;rb.disabled=true;rb.textContent=g.sent[w]?"Esperando a los demás…":lw>0?"Siguiente en "+Math.ceil(lw/1000)+" s":"Cargando la canción…"}}}
+  if(rb&&g){var w=mpWant();if(g.tap===w){var lw=w>0?(cfg.medium==="lite"?LITE_MIN:REV_MIN)-(performance.now()-(g.revT0||0)):0;rb.disabled=true;rb.textContent=g.sent[w]?"Esperando a los demás…":lw>0?"Siguiente en "+Math.ceil(lw/1000)+" s":"Cargando la canción…"}}}
 function mpLobbyHTML(){
   var top='<div class="rhead" style="grid-template-columns:auto 1fr auto"><button class="exit" data-act="mpleave" aria-label="Salir de la sala">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">Jugar con amigos</b>'+(mp.joined&&mp.state!=="off"?chatBtnHTML():'')+'</div>';
   if(mp.state==="off"||mp.state==="connecting"&&!mp.joined){
@@ -1429,6 +1684,7 @@ function mpRevealHTML(){
     '<button class="ghost" id="mpForce" data-act="mpforce" hidden>Empezar sin esperar</button>';
   return '<section class="card">'+headRow()+stripHTML()+'<div class="banner '+cls+'">'+hd+'</div>'+
     '<div><div class="answer-title">'+esc(g.song.title)+'</div>'+(g.song.from?'<p class="hint">De la lista de '+esc(g.song.from)+'</p>':'')+(!l.ok&&g.answer?'<p class="hint">Tu respuesta: '+esc(g.answer)+'</p>':'')+'</div>'+
+    '<p class="hint" id="lmStat" hidden></p>'+
     '<div id="mpBox">'+standHTML(g.tap>g.i?"ready":"res")+'</div>'+
     '<p class="rsum" id="rsum">'+rsumHTML()+'</p>'+reactsHTML()+
     '<div class="btnrow"><button class="ghost" data-act="toggle">Pausa</button>'+btn+'</div><p class="hint" id="mpConn" hidden>Reconectando…</p></section>'}
@@ -1437,7 +1693,7 @@ function mpPrepHTML(){
   return '<section class="card prep"><div class="rl"><button class="exit" data-act="quit" aria-label="Salir de la sala">✕</button></div>'+
     '<b id="prepTitle">Partida en la sala '+esc(mp.code)+'</b>'+
     '<p class="hint">'+g.queue.length+' canciones · empieza cuando todos estén listos</p>'+
-    '<div id="mpBox" style="width:100%;text-align:left">'+standHTML("ready")+'</div>'+
+    '<p class="hint" id="lmStat" hidden></p><div id="mpBox" style="width:100%;text-align:left">'+standHTML("ready")+'</div>'+
     '<button class="primary" id="mpReadyBtn" data-act="mpready"'+(tapped?' disabled':'')+'>'+(tapped?'Esperando a los demás…':'¡Estoy listo!')+'</button>'+
     '<button class="ghost" id="mpForce" data-act="mpforce" hidden>Empezar sin esperar</button><p class="hint" id="mpConn" hidden>Reconectando…</p></section>'}
 function mpEndHTML(){
@@ -1519,7 +1775,7 @@ function filterRows(){
 function prepHTML(){
   return '<section class="card prep"><div class="rl"><button class="exit" data-act="quit" aria-label="Salir al menú principal">✕</button></div>'+
     '<div class="prepnum" id="prepNum">0/'+cfg.rounds+'</div><b id="prepTitle">Preparando la partida</b>'+
-    '<p class="hint" id="prepMsg">Buscando canciones…</p><div class="bar" style="width:100%"><i id="prepBar" style="transform:scaleX(0)"></i></div><p class="hint" id="lmStat"></p><button class="ghost" id="prepGo" data-act="prepgo" hidden></button></section>'}
+    '<p class="hint" id="prepMsg">Buscando canciones…</p><div class="bar" style="width:100%"><i id="prepBar" style="transform:scaleX(0)"></i></div><p class="hint" id="lmStat" hidden></p><button class="ghost" id="prepGo" data-act="prepgo" hidden></button></section>'}
 function setupHTML(){
   return '<section class="card">'+
     row("Fuente",segScroll("source",[["random","Al azar"],["filter","Filtros"],["list","Mi lista"],["larpers","Larpers"],["yaoi","Yaoi"],["yuri","Yuri"]],cfg.source==="lists"?"list":cfg.source))+
@@ -1534,27 +1790,49 @@ function setupHTML(){
     (status?'<p class="hint err">'+esc(status)+'</p>':'')+
     (cfg.mode==="type"?'<p class="hint" id="cathint"></p>':'')+
     '<p class="hint">'+(cfg.source==="list"?'Usa los animes completados, en curso y en pausa de tu lista pública. ':'')+'<b>Ranked</b>: top 500 de MyAnimeList, 20 canciones, 15 s; solo Ranked cuenta en los récords. Audio y video de <a href="https://animethemes.moe" target="_blank" rel="noopener">AnimeThemes</a>.</p></section>'}
-function headRow(){return '<div class="rhead"><div class="rl"><button class="exit" data-act="quit" aria-label="Salir al menú principal">✕</button><span>'+(g.i+1)+'/'+g.queue.length+'</span></div><b class="time" id="timeTxt">'+(g.phase==="round"?g.limit:"")+'</b><span class="score">'+g.score+' pts</span></div>'}
+/* ---------- marcador de la partida ----------
+   Arriba: salir, avance de la partida (un tramo por canción, verde o rojo según el resultado) y puntos.
+   En la ronda: segundos, y la escala 5-4-3-2-1 que se va gastando con el tiempo. */
+var LADDER=[[5,15],[4,25],[3,25],[2,15],[1,20]];
+function ptsAt(frac){return frac<0.15?5:frac<0.40?4:frac<0.65?3:frac<0.80?2:1}
+function streak(){var n=0;for(var i=g.results.length-1;i>=0&&g.results[i].ok;i--)n++;return n}
+function placeTxt(){
+  if(!g.mp||mp.players.length<2)return "";
+  var me=null,up=0;mp.players.forEach(function(p){if(p.id===mp.id)me=p});if(!me)return "";
+  mp.players.forEach(function(p){if(p.score>me.score)up++});return (up+1)+"º"}
+function headRow(){
+  var n=g.queue.length,seg="",st=streak(),pl=placeTxt(),gain=g.phase==="reveal"&&g.last&&g.last.ok;
+  for(var i=0;i<n;i++){var r=g.results[i];seg+='<i class="'+(r?(r.ok?"ok":"bad"):i===g.i?"now":"")+'"></i>'}
+  return '<div class="hud"><button class="exit" data-act="quit" aria-label="Salir al menú principal">✕</button>'+
+    '<div class="hmid"><div class="hline"><b>Canción '+(g.i+1)+'<span>/'+n+'</span></b>'+
+      (g.ranked?'<em class="tag">Ranked</em>':'')+(st>=2?'<em class="tag hot">Racha '+st+'</em>':'')+'</div>'+
+      '<div class="track'+(n>25?' many':'')+'" role="img" aria-label="'+g.results.filter(function(r){return r.ok}).length+' aciertos de '+g.results.length+' canciones">'+seg+'</div></div>'+
+    '<div class="hscore'+(gain?' gain':'')+'"><b>'+g.score+'</b><span id="hudPlace">'+(pl?pl+' lugar':'puntos')+'</span></div></div>'}
+function clockHTML(){
+  return '<div class="clock" id="clock"><div class="secs"><b class="time" id="timeTxt">'+g.limit+'</b><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>'+
+    '<div class="lad" role="img" aria-label="Puntos según la rapidez: de 5 a 1"><div class="lbar">'+LADDER.map(function(x){return '<i style="flex:'+x[1]+'"></i>'}).join("")+'<u id="bar"></u></div>'+
+    '<div class="lnum" id="lnum">'+LADDER.map(function(x,k){return '<span style="flex:'+x[1]+'" data-p="'+x[0]+'"'+(k?'':' class="on"')+'>'+x[0]+'</span>'}).join("")+'</div></div></div>'}
 function roundHTML(){
   var notes='<div class="notice" id="slow" hidden><span>Conexión lenta: el tiempo se pausa mientras carga.</span><button class="ghost" data-act="refresh">↻ Recargar</button></div>'+
     '<div class="notice" id="notice" hidden><span>No se pudo reproducir la canción en este dispositivo.</span><button class="ghost" data-act="refresh">↻ Recargar</button></div>'+
     '<div class="pausebar" id="pauseMsg" hidden><span></span><button class="ghost" id="pauseForce" data-act="mpresume" hidden>Seguir</button></div>';
-  var h='<section class="card">'+headRow()+'<div class="bar"><i id="bar"></i></div>'+(g.mp?stripHTML():'')+
-    '<div class="tools"><div class="tl"><button class="ghost" data-act="refresh" aria-label="Recargar la canción">↻ Recargar</button></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button class="ghost" data-act="skip">No lo sé</button></div>'+
-    (cfg.mode==="type"?notes:'')+(g.mp?reactsHTML():'');
+  var h='<section class="card">'+headRow()+clockHTML()+(g.mp?stripHTML():'')+
+    (cfg.mode==="type"?notes:'');
+  var tools='<div class="tools"><button class="ghost" data-act="refresh" aria-label="Recargar la canción">↻ Recargar</button><button class="ghost" data-act="skip">No lo sé</button></div>'+(g.mp?reactsHTML():'');
   if(cfg.mode==="type"){
     h+='<div class="ansbox"><form class="ansrow" id="ansForm" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="¿De qué anime es?" aria-label="Nombre del anime" aria-controls="sugg"><button class="primary" type="submit">Enviar</button></form>'+
       '<div class="dd" id="sugg" role="listbox" hidden></div></div>'}
   else{
     h+='<div class="opts">'+g.opts.map(function(o,i){return '<button type="button" data-act="pick" data-i="'+i+'">'+esc(o)+'</button>'}).join("")+'</div>'+notes}
-  return h+'</section>'}
+  return h+tools+'</section>'}
 function revealHTML(){
   var l=g.last,last=g.i>=g.queue.length-1,cls=l.ok?"ok":"bad";
   var hd=l.ok?'<b>Correcto</b><span>+'+l.pts+' puntos</span>':'<b>'+(l.kind==="timeout"?'Se acabó el tiempo':'No era esa')+'</b><span>0 puntos</span>';
   var mine=(!l.ok&&g.answer)?'<p class="hint">Tu respuesta: '+esc(g.answer)+'</p>':'';
   return '<section class="card">'+headRow()+'<div class="banner '+cls+'">'+hd+'</div>'+
     '<div><div class="answer-title">'+esc(g.song.title)+'</div><p class="hint">'+(g.song.themeSlug?'Tema '+esc(g.song.themeSlug):'')+'</p>'+mine+'</div>'+
-    '<div class="btnrow"><button class="ghost" data-act="toggle">Pausa</button><p class="hint" id="lmStat"></p><button class="primary" id="nextBtn" data-act="next"'+(cfg.medium==="lite"&&!last?' disabled':'')+'>'+(last?'Ver resultado':(cfg.medium==="lite"?'Cargando…':'Siguiente'))+'</button></div></section>'}
+    '<p class="hint" id="lmStat" hidden></p>'+
+    '<div class="btnrow"><button class="ghost" data-act="toggle">Pausa</button><button class="primary" id="nextBtn" data-act="next"'+(!last?' disabled':'')+'>'+(last?'Ver resultado':'Siguiente en '+Math.round((cfg.medium==="lite"?LITE_MIN:REV_MIN)/1000)+' s')+'</button></div></section>'}
 function endHTML(){
   var n=g.results.length,ok=g.results.filter(function(r){return r.ok}).length;
   var mn=cfg.mode==="mc"?"Opciones":"Escribir";
@@ -1563,7 +1841,7 @@ function endHTML(){
   return '<section class="card"><div><div class="bignum">'+g.score+'</div><p class="hint">puntos · '+ok+' de '+n+' correctas</p>'+rk+dataNote()+'</div>'+
     '<button class="primary" data-act="again">Jugar otra vez</button><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="ghost" data-act="quit">Menú principal</button><button class="ghost" data-act="records">Récords</button></div>'+
     '<ul class="list">'+g.results.map(function(r){return '<li><span>'+esc(r.title)+'</span><span class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'✓ +'+r.pts:'✗')+'</span></li>'}).join("")+'</ul></section>'}
-function render(){renderCore();initWheels();document.querySelectorAll(".seg.sx").forEach(function(x){var on=x.querySelector('[aria-pressed="true"]');if(on)x.scrollLeft=Math.max(0,on.offsetLeft-x.clientWidth/2+on.offsetWidth/2)})}
+function render(){renderCore();initWheels();if(!g||g.phase==="end")scheduleWarm();document.querySelectorAll(".seg.sx").forEach(function(x){var on=x.querySelector('[aria-pressed="true"]');if(on)x.scrollLeft=Math.max(0,on.offsetLeft-x.clientWidth/2+on.offsetWidth/2)})}
 function renderCore(){
   var inGame=!!(g&&(g.phase==="round"||g.phase==="reveal"||g.phase==="prep"||g.phase==="wait"));
   head.hidden=inGame;
@@ -1612,7 +1890,7 @@ document.addEventListener("click",function(e){
   else if(a==="mpresume")mpSend({t:"resume",force:true});
   else if(a==="react"){var now=Date.now();if(!g||now-(g.lastReact||0)<700)return;g.lastReact=now;mpSend({t:"react",e:Number(b.getAttribute("data-e"))})}
   else if(a==="mpforce")mpSend({t:"force"});
-  else if(a==="mpend"){g.phase="end";lmStop();pauseAll();render()}
+  else if(a==="mpend"){g.phase="end";lmStop();ckStop();pauseAll();render()}
   else if(a==="mplobby")mpSend({t:"lobby"});
   else if(a==="records"){lbRounds=null;clearArm=false;view="records";render()}
   else if(a==="back"){view="setup";clearArm=false;render()}
