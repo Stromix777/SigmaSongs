@@ -183,6 +183,56 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .mode.main{min-height:136px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mode.main svg{width:56px;height:56px;color:inherit}.mode.main small{color:inherit}.mode.main b{font-size:30px}
 .mode:active{transform:scale(.985)}
+/* Durante la partida: pantalla completa, sin caja; las respuestas quedan abajo, al alcance del pulgar. */
+:root{--page:var(--bg)}
+.ingame .wrap{min-height:calc(100vh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.ingame #app{flex:1;display:flex;flex-direction:column;min-height:0;--bg:var(--surface)}
+.ingame .card{flex:1;background:none;border:0;border-radius:0;padding:0;gap:12px}
+.ingame .tools .ghost,.ingame .btnrow .ghost,.ingame .exit{background:var(--surface)}
+.ingame #mpBox{flex:1 1 140px;min-height:0;overflow-y:auto}.ingame #mpBox .stand{max-height:none;overflow:visible}
+.ring{flex:1 1 150px;min-height:140px;position:relative}
+.ring svg{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-height:330px}
+.ring circle{fill:none;stroke-width:16}
+.rb{stroke:var(--accent)}.re{stroke:var(--line)}
+.rc line{stroke:var(--page);stroke-width:4}
+.ring text{text-anchor:middle;font-family:var(--font-display);font-variant-numeric:tabular-nums}
+.rs{font-size:58px;font-weight:800;fill:var(--ink)}
+.rv{font-size:17px;font-weight:700;fill:var(--accent)}
+.rn{font-size:14px;font-weight:700;fill:var(--muted)}.rn.on{fill:var(--accent);font-size:20px}.rn.gone{opacity:.35}
+.ring.hurry .rs{fill:var(--bad)}
+.ring.hurry svg{animation:beat 1s ease-in-out infinite}
+.viz{flex:1;min-height:0;display:flex;gap:4px;align-items:stretch;max-height:210px;margin-top:auto;overflow:hidden}
+.viz i{flex:1;border-radius:4px 4px 0 0;background:var(--accent);opacity:.28;transform:scaleY(.06);transform-origin:bottom}
+.playing .viz i{animation:viz 1s ease-in-out infinite alternate}
+@keyframes viz{from{transform:scaleY(.08)}to{transform:scaleY(.9)}}
+.opts kbd{display:none}
+@media (hover:hover) and (pointer:fine){.opts button{display:flex;align-items:center;gap:12px}.opts kbd{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:7px;background:var(--page);color:var(--muted);font:700 14px var(--font-body)}.opts button:hover{border-color:var(--accent)}}
+.hscore .up{color:var(--ok);font-weight:700}.hscore .down{color:var(--bad);font-weight:700}
+.verdict{display:flex;flex-direction:column;gap:12px}
+.vtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:16px;padding:12px 16px;animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
+.ok .vtop{background:var(--ok-soft);color:var(--ok)}.bad .vtop{background:var(--bad-soft);color:var(--bad)}
+.vtop b{display:block;font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.15}
+.vtop span{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.vtop strong{font-family:var(--font-display);font-weight:800;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.vsong p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.verdict.big{flex:1}
+.big .vsong{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-block:8px}
+.big .answer-title{font-size:32px;line-height:1.12;text-wrap:balance}
+@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}
+.primary.wait:disabled{opacity:1;color:var(--ink);background:linear-gradient(var(--accent),var(--accent)) left bottom/calc(var(--p,0)*1%) 5px no-repeat var(--accent-soft)}
+.endtop{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.endtop>div:last-child{flex:1;min-width:150px;display:flex;flex-direction:column;gap:3px}
+.bignum small{font-size:22px;color:var(--muted)}
+.track.tall{height:12px}
+.list small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.rkts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rkt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-height:128px;min-width:0}
+.rkt b{font-family:var(--font-display);font-weight:800;font-size:16.5px;line-height:1.1}
+.rkt span{font-size:13px;line-height:1.25;color:var(--muted)}
+.rkt em{font-style:normal;font-size:13px;margin-top:auto;color:var(--muted)}
+.rkt strong{font-family:var(--font-display);font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.rkt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+@media (prefers-reduced-motion:reduce){.ring.hurry svg,.vtop{animation:none}.playing .viz i{animation:none;transform:scaleY(.4)}}
 .hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .hmid{display:flex;flex-direction:column;gap:7px;min-width:0}
 .hline{display:flex;align-items:center;gap:6px;font-size:15px;line-height:1;white-space:nowrap;min-width:0}
@@ -253,6 +303,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .stage video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
 .stage video.idle{opacity:0;pointer-events:none}
 /* Mientras se adivina, el video sigue reproduciéndose pero fuera de la vista. */
+@media (min-height:600px){.solorev .stage{max-height:min(42vh,400px)}}
 .stage.off{position:fixed;left:0;top:0;width:2px;height:2px;max-height:none;aspect-ratio:auto;opacity:0;pointer-events:none}
 .ansbox{position:relative}
 .dd{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(20,22,50,.28);overflow-y:auto;max-height:260px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -289,10 +340,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 (function(){
 "use strict";
 /* Versión de la página: si GitHub sirve una más nueva, se recarga sola (evita que alguien juegue con una copia vieja). */
-var APP_V="31";
+var APP_V="32";
 var $=function(s){return document.querySelector(s)};
 var app=$("#app"),vA=$("#vA"),vB=$("#vB"),media=vA,stage=$("#stage"),head=$("#head");
-var cfg={mode:"type",time:15,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:"",avatar:"",listSite:"anilist",listUser:""};
+var cfg={mode:"type",time:15,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:"",avatar:"",listSite:"anilist",listUser:"",rk:"MIX"};
 try{var saved=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(saved)Object.keys(cfg).forEach(function(k){if(saved[k]!==undefined)cfg[k]=saved[k]})}catch(e){}
 (function(){try{var sv=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");
   if(sv&&sv.time===undefined&&sv.clip!==undefined)cfg.time=sv.clip===20?25:sv.clip===0?40:15}catch(e){}
@@ -308,7 +359,7 @@ function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}ca
 var LB_URL="https://quiz-server.jabolivar4.workers.dev";
 /* Acepta la dirección aunque se pegue con "/" o "/scores" al final. */
 LB_URL=String(LB_URL).trim().replace(/\/+$/,"").replace(/\/(scores|room)(\/.*)?$/,"").replace(/\/+$/,"");
-var lbTab="local",lbMode="",rkStash=null,gl={},glMine={};
+var lbTab="local",lbMode="",lbType="",rkStash=null,gl={},glMine={};
 var recFrom="setup",view="home",statTab="miss",statArm=false,ST_KEY="amq_stats_v1",lbRounds=0,clearArm=false,lastRank=0,SC_KEY="amq_ranked_v1";
 var liveCol=null,songs=[],names=[],busy=false,status="",g=null,vcache=null,runId=0,listCache={};
 var SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -640,7 +691,8 @@ function loadFamous(my,mode){
     var site=mal?"MAL":"ANILIST",getP=mal?jikanPage:alTopPage;
     /* Varias páginas a la vez. Sin filtros, los temas de cada página se guardan y no se vuelven a pedir en 7 días. */
     function wave(){
-      if(my!==runId||col.songs.length>=Math.ceil(want*1.3)||!order.length)return Promise.resolve();
+      var mixed=ranked&&cfg.rk==="MIX",full=col.songs.length>=Math.ceil(want*1.3)&&(!mixed||col.songs.filter(isOP).length>=13&&col.songs.filter(isED).length>=12);
+      if(my!==runId||full||!order.length)return Promise.resolve();
       return Promise.all(order.splice(0,filt?(mal?6:3):(mal?4:2)).map(function(pg){
         return getP(pg).then(function(arr){
           if(my!==runId)return;
@@ -657,7 +709,7 @@ function loadFamous(my,mode){
       .then(function(){
         if(lastErr&&(lastErr.rate||!col.songs.length))throw lastErr;
         return wave()})}
-    return wave().then(function(){return {songs:choose(col.songs,want),names:col.names}})}
+    return wave().then(function(){return {songs:ranked&&cfg.rk==="MIX"?mixPick(col.songs,want):choose(col.songs,want),names:col.names}})}
   return run("mal").catch(function(err){
     if(my!==runId||(err&&err.rate))throw err;
     return run("al")})}
@@ -813,12 +865,22 @@ function warmTop(){
   next().then(function(){topBusy=false},function(){topBusy=false;topDone=99})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)scheduleWarm()});
 
-/* Ranked: top 500 de MyAnimeList, 20 canciones, 15 s, todos los temas. Los ajustes propios se guardan aparte y vuelven al terminar. */
+/* Tres Ranked, cada uno con su tabla: solo openings, solo endings, o mixto (10 y 10). */
+var RKT=[["OP","Openings","20 openings"],["ED","Endings","20 endings"],["MIX","Mixto","10 openings y 10 endings"]];
+function rkName(t){for(var i=0;i<3;i++)if(RKT[i][0]===t)return RKT[i][1];return "Mixto"}
+function isOP(x){return /^OP/i.test(x.themeSlug||"")}
+function isED(x){return /^ED/i.test(x.themeSlug||"")}
+/* Mixto: 10 openings y 10 endings en orden al azar; las 5 de reserva van al final. */
+function mixPick(list,want){
+  var o=choose(list.filter(isOP),13),e=choose(list.filter(isED),12);
+  if(o.length<10||e.length<10)return choose(list,want);
+  return shuffle(o.slice(0,10).concat(e.slice(0,10))).concat(shuffle(o.slice(10).concat(e.slice(10))))}
+/* Ranked: top 500 de MyAnimeList, 20 canciones, 15 s. Los ajustes propios se guardan aparte y vuelven al terminar. */
 function rkRestore(){if(rkStash){cfg.time=rkStash.time;cfg.rounds=rkStash.rounds;cfg.otype=rkStash.otype;rkStash=null}}
 function begin(ranked){
   if(busy)return;
   rkRestore();
-  if(ranked===true){rkStash={time:cfg.time,rounds:cfg.rounds,otype:cfg.otype};cfg.time=15;cfg.rounds=20;cfg.otype=""}
+  if(ranked===true){rkStash={time:cfg.time,rounds:cfg.rounds,otype:cfg.otype};cfg.time=15;cfg.rounds=20;cfg.otype=cfg.rk==="MIX"?"":cfg.rk}
   else ranked=false;
   /* Desbloquea la reproducción en iOS: debe ocurrir dentro del toque del usuario. */
   [vA,vB].forEach(function(el){try{el._song=null;el.muted=false;el.src=SILENT;var pp=el.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}});
@@ -832,7 +894,7 @@ function begin(ranked){
   if(!mpOn())view=ranked?"ranked":"solo";
   busy=true;status="";rateHit=false;liteBytes=0;if(!pre)liveCol=null;var my=pre?pre.my:++runId;
   /* La búsqueda de canciones corre detrás de la pantalla de preparación. */
-  g={queue:[],names:[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:true,loadedAt:0,ranked:ranked};
+  g={queue:[],names:[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:true,loadedAt:0,ranked:ranked,rk:ranked?cfg.rk:"",best:ranked?bestRanked(cfg.mode,cfg.rk):null};
   render();
   g.prepTimer=setInterval(prepTick,150);
   var load=pre?pre.p:ranked?loadFamous(my,"ranked"):loader(my,lists);
@@ -1217,6 +1279,9 @@ function tick(){
   if(bar)bar.style.transform="scaleX("+fr+")";
   if(num&&num.textContent!==sec)num.textContent=sec;
   if(ck)ck.classList.toggle("hurry",left<=Math.min(5,g.limit*.34));
+  var ra=$("#ringArc");
+  if(ra){ra.setAttribute("stroke-dasharray",(fr*RC).toFixed(1)+" "+RC.toFixed(1));var rg=$("#ring");rg.classList.toggle("hurry",left<=Math.min(5,g.limit*.34));
+    if(rg._p!==pn){rg._p=pn;$("#ringPts").textContent="vale "+pn;rg.querySelectorAll(".rn").forEach(function(x){var p=+x.getAttribute("data-p");x.setAttribute("class","rn"+(p===pn?" on":p>pn?" gone":""))})}}
   if(ln&&ln._p!==pn){ln._p=pn;ln.querySelectorAll("span").forEach(function(x){var p=+x.getAttribute("data-p");x.className=p===pn?"on":p>pn?"gone":""})}
   if(left<=0){finishRound("timeout");return}
   g.raf=requestAnimationFrame(tick)}
@@ -1229,7 +1294,7 @@ function finishRound(kind,payload){
   else g.answer="";
   /* Puntos por rapidez: 5 en el primer 15 % del tiempo, 4 hasta el 40 %, 3 hasta el 65 %, 2 hasta el 80 %, 1 después. */
   var frac=1-left/g.limit,pts=ok?ptsAt(frac):0;
-  g.score+=pts;g.last={ok:ok,pts:pts,kind:kind};g.results.push({title:g.song.title,ok:ok,pts:pts});
+  g.score+=pts;var took=g.limit-left;g.last={ok:ok,pts:pts,kind:kind,took:took};g.results.push({title:g.song.title,ok:ok,pts:pts,took:took,slug:g.song.themeSlug||""});
   statAdd(g.song.title,ok);markPlayed(g.song.title);
   if(g.mp){mpSend({t:"answer",i:g.i,ok:ok,pts:pts,ans:g.answer||""});g.phase="wait";render();return}
   g.phase="reveal";g.revT0=performance.now();
@@ -1250,7 +1315,7 @@ function revTick(){
   var t=performance.now()-g.revT0,ok=t>=minW&&(songReady(idle(),nx)||t>=minW+cap);
   dlStatus();
   if(ok){clearInterval(g.revTimer);if(bt){bt.disabled=false;bt.textContent="Siguiente"}return}
-  if(bt){bt.disabled=true;bt.textContent=t<minW?"Siguiente en "+Math.ceil((minW-t)/1000)+" s":"Cargando la siguiente…"+(lmOn()?" "+Math.round(lmProgress(nx)*100)+" %":"")}}
+  if(bt){bt.style.setProperty("--p",Math.min(100,t/minW*100));bt.disabled=true;bt.textContent=t<minW?"Siguiente en "+Math.ceil((minW-t)/1000)+" s":"Cargando la siguiente…"+(lmOn()?" "+Math.round(lmProgress(nx)*100)+" %":"")}}
 function setupEl(el){
   el.addEventListener("loadedmetadata",function(){
     var dur=el.duration;if(!isFinite(dur))return;
@@ -1408,46 +1473,54 @@ function srcLabel(){
     var f=Number(cfg.from)||0,t=Number(cfg.to)||0,yr=f||t?(f||"…")+"–"+(t||"…"):"";
     return [{pop:"Famosos",mix:"Variado",rare:"Raros"}[cfg.fame]||"Filtros",gn,yr].filter(Boolean).join(" · ")}
   return "Al azar"}
+/* Las partidas Ranked anteriores a los tres tipos mezclaban todo: cuentan como Mixto. */
+function eT(x){return x.t||"MIX"}
+function bKey(m,t){return m+"|"+t}
 function saveScore(){
   if(!g||g.saved||!g.results.length)return;g.saved=true;
   if(!g.ranked||g.results.length!==20)return;
-  var ok=g.results.filter(function(r){return r.ok}).length;
-  var e={p:cfg.player||"Jugador",av:cfg.avatar||"",s:g.score,ok:ok,n:20,r:20,m:cfg.mode,d:Date.now()};
+  var ok=g.results.filter(function(r){return r.ok}).length,sum=0;
+  var e={p:cfg.player||"Jugador",av:cfg.avatar||"",s:g.score,ok:ok,n:20,r:20,m:cfg.mode,t:g.rk||"MIX",d:Date.now(),c:g.results.map(function(r){return sum+=r.pts})};
   var a=loadScores();a.push(e);
   a.sort(function(x,y){return y.s-x.s||x.d-y.d});
-  var same=a.filter(function(x){return x.m===e.m});
+  var same=a.filter(function(x){return x.m===e.m&&eT(x)===e.t});
   lastRank=same.indexOf(e)+1;g.rank=lastRank;g.rankOf=same.length;g.entryD=e.d;
-  /* Guarda los 30 mejores de cada forma de responder. */
-  var keep=[],cnt={};a.forEach(function(x){cnt[x.m]=(cnt[x.m]||0)+1;if(cnt[x.m]<=30)keep.push(x)});
+  /* Guarda los 30 mejores de cada tabla. */
+  var keep=[],cnt={};a.forEach(function(x){var k=bKey(x.m,eT(x));cnt[k]=(cnt[k]||0)+1;if(cnt[k]<=30)keep.push(x)});
   try{localStorage.setItem(SC_KEY,JSON.stringify(keep))}catch(err){}
   sendGlobal(e)}
+var OLD_SRV="el servidor aún no tiene las tablas de openings y endings; sube quiz-worker.js";
 function sendGlobal(e){
   if(!LB_URL||!g)return;
-  var gg=g;gg.gState="sending";
-  tfetch(LB_URL+"/scores",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ranked:true,p:e.p,av:e.av,s:e.s,ok:e.ok,n:e.n,r:e.r,m:e.m})})
+  var gg=g,mix=e.t==="MIX",k=bKey(e.m,e.t);gg.gState="sending";
+  /* Openings y endings no llevan «ranked», así un servidor viejo los rechaza en vez de mezclarlos en la tabla mixta. */
+  tfetch(LB_URL+"/scores",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ranked:mix,t:e.t,p:e.p,av:e.av,s:e.s,ok:e.ok,n:e.n,r:e.r,m:e.m})})
   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
-    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
-    gg.gState="ok";gg.gRank=j.rank;gg.gTotal=j.total;glMine[e.m]=j.d;delete gl[e.m]})})
+    if(!r.ok)throw new Error(!mix&&/Solo cuentan/.test(j.error||"")?OLD_SRV:j.error||("HTTP "+r.status));
+    gg.gState="ok";gg.gRank=j.rank;gg.gTotal=j.total;glMine[k]=j.d;delete gl[k]})})
   .catch(function(err){gg.gState="err";gg.gErr=err&&err.message||"error"})
   .then(function(){if(g===gg&&(g.phase==="end"||view==="records"))render()})}
-function loadGlobal(m){
-  if(!LB_URL||(gl[m]&&gl[m].state!=="err"&&Date.now()-gl[m].t<30000))return;
-  gl[m]={state:"loading",t:Date.now(),list:[]};
-  tfetch(LB_URL+"/scores?m="+m).then(function(x){return x.json()}).then(function(j){gl[m]={state:"ok",t:Date.now(),list:j.list||[]}})
-  .catch(function(){gl[m]={state:"err",t:Date.now(),list:[]}})
+function loadGlobal(m,t){
+  var k=bKey(m,t);
+  if(!LB_URL||(gl[k]&&Date.now()-gl[k].t<(gl[k].state==="err"?5000:30000)))return;
+  gl[k]={state:"loading",t:Date.now(),list:[]};
+  tfetch(LB_URL+"/scores?m="+m+"&t="+t).then(function(x){return x.json()}).then(function(j){
+    gl[k]={state:t!=="MIX"&&j.t!==t?"old":"ok",t:Date.now(),list:t!=="MIX"&&j.t!==t?[]:j.list||[]}})
+  .catch(function(){gl[k]={state:"err",t:Date.now(),list:[]}})
   .then(function(){if(view==="records")render()})}
 function fmtDate(d){var t=new Date(d);return ("0"+t.getDate()).slice(-2)+"/"+("0"+(t.getMonth()+1)).slice(-2)}
 function recordsHTML(){
-  var m=lbMode||cfg.mode,glob=LB_URL&&lbTab==="global",mn=m==="mc"?"Opciones":"Escribir";
-  if(glob)loadGlobal(m);
-  var gs=glob?(gl[m]||{state:"loading",list:[]}):null;
-  var all=glob?gs.list:loadScores().filter(function(x){return x.m===m}).slice(0,10);
-  var mineD=glob?glMine[m]:(g&&g.entryD);
-  var empty=glob?(gs.state==="loading"?"Cargando…":gs.state==="err"?"No se pudo cargar el leaderboard. Revisa la conexión.":"Nadie ha jugado Ranked con "+mn+" todavía."):'Aún no tienes partidas Ranked con '+mn+'. Entra a Ranked en el menú para jugar una.';
+  var m=lbMode||cfg.mode,t=lbType||cfg.rk,glob=LB_URL&&lbTab==="global",mn=rkName(t)+" con "+(m==="mc"?"Opciones":"Escribir");
+  if(glob)loadGlobal(m,t);
+  var gs=glob?(gl[bKey(m,t)]||{state:"loading",list:[]}):null;
+  var all=glob?gs.list:loadScores().filter(function(x){return x.m===m&&eT(x)===t}).slice(0,10);
+  var mineD=glob?glMine[bKey(m,t)]:(g&&g.entryD);
+  var empty=glob?(gs.state==="loading"?"Cargando…":gs.state==="err"?"No se pudo cargar el leaderboard. Revisa la conexión.":gs.state==="old"?"Aún no hay tabla global de "+rkName(t).toLowerCase()+": falta subir el nuevo quiz-worker.js al servidor.":"Nadie ha jugado Ranked "+mn+" todavía."):'Aún no tienes partidas Ranked '+mn+'. Entra a Ranked en el menú para jugar una.';
   var li=all.length?all.map(function(x,i){
     return '<li'+(mineD&&mineD===x.d?' class="me"':'')+'><span class="rk">'+(i+1)+'</span><span class="who">'+avHTML({name:x.p,av:x.av},28)+'<span class="nm"><b>'+esc(x.p)+'</b><small>'+x.ok+'/20 aciertos · '+fmtDate(x.d)+'</small></span></span><span class="pt">'+x.s+'</span></li>'}).join(""):'<li><span></span><span class="hint">'+esc(empty)+'</span><span></span></li>';
   return '<section class="card"><div class="rhead" style="grid-template-columns:auto 1fr"><button class="exit" data-act="back" aria-label="Volver">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">Récords Ranked</b></div>'+
     (LB_URL?row("Ver",seg("lbt",[["local","Este teléfono"],["global","Global"]],lbTab)):'')+
+    row("Tipo",seg("lbk",RKT.map(function(x){return [x[0],x[1]]}),t))+
     row("Respuesta",seg("lbm",[["type","Escribir"],["mc","Opciones"]],m))+
     '<ul class="lb">'+li+'</ul>'+
     (glob?'<p class="hint">Top 20 de todos los jugadores. Top 500 de MyAnimeList, 20 canciones, 15 s, máximo 100 puntos.</p>':
@@ -1730,13 +1803,10 @@ function mpWaitHTML(){
     '<div class="pausebar" id="pauseMsg" hidden><span></span><button class="ghost" id="pauseForce" data-act="mpresume" hidden>Seguir</button></div>'+
     '<div id="mpBox">'+standHTML("ans")+'</div>'+reactsHTML()+'<p class="hint" id="mpConn" hidden>Reconectando…</p></section>'}
 function mpRevealHTML(){
-  var l=g.last||{ok:false,pts:0,kind:"timeout"},cls=l.ok?"ok":"bad";
-  var hd=l.ok?'<b>Correcto</b><span>+'+l.pts+' puntos</span>':'<b>'+(l.kind==="timeout"?'Se acabó el tiempo':'No era esa')+'</b><span>0 puntos</span>';
   var btn=g.final?'<button class="primary" data-act="mpend">Ver resultado</button>':
     '<button class="primary" id="mpReadyBtn" data-act="mpready"'+(g.tap>g.i?' disabled':'')+'>'+(g.tap>g.i?'Esperando a los demás…':'Listo para la siguiente')+'</button>'+
     '<button class="ghost" id="mpForce" data-act="mpforce" hidden>Empezar sin esperar</button>';
-  return '<section class="card">'+headRow()+stripHTML()+'<div class="banner '+cls+'">'+hd+'</div>'+
-    '<div><div class="answer-title">'+esc(g.song.title)+'</div>'+(g.song.from?'<p class="hint">De la lista de '+esc(g.song.from)+'</p>':'')+(!l.ok&&g.answer?'<p class="hint">Tu respuesta: '+esc(g.answer)+'</p>':'')+'</div>'+
+  return '<section class="card">'+headRow()+stripHTML()+verdictHTML(false)+
     '<p class="hint" id="lmStat" hidden></p>'+
     '<div id="mpBox">'+standHTML(g.tap>g.i?"ready":"res")+'</div>'+
     '<p class="rsum" id="rsum">'+rsumHTML()+'</p>'+reactsHTML()+
@@ -1837,12 +1907,12 @@ var ICO={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
 function modeBtn(act,ico,cls,title,text){
   return '<button class="mode '+cls+'" data-act="'+act+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[ico]+'</svg><span><b>'+title+'</b><small>'+text+'</small></span></button>'}
 function cfgText(){return [srcLabel(),{"":"openings y endings","OP":"openings","ED":"endings"}[cfg.otype],cfg.rounds+" canciones",cfg.time+" s"].join(" · ")}
-function bestRanked(m){var b=null;loadScores().forEach(function(x){if(x.m===m&&(!b||x.s>b.s))b=x});return b}
+function bestRanked(m,t){var b=null;loadScores().forEach(function(x){if(x.m===m&&(!t||eT(x)===t)&&(!b||x.s>b.s))b=x});return b}
 function setupHTML(){
-  var b=bestRanked(cfg.mode),mn=cfg.mode==="mc"?"Opciones":"Escribir";
+  var b=bestRanked(cfg.mode);
   return '<nav class="modes" aria-label="Modos de juego">'+
     modeBtn("solo","play","main","Jugar",esc(cfgText()))+
-    modeBtn("goranked","rank","","Ranked",b?'Tu mejor: '+b.s+' puntos en '+mn:'20 canciones del top 500. Cuenta para los récords.')+
+    modeBtn("goranked","rank","","Ranked",b?'Tu mejor: '+b.s+' puntos en '+rkName(eT(b)):'Openings, endings o mixto. Cuenta para los récords.')+
     modeBtn("mpopen","team","","Jugar con amigos","Crea una sala o entra con un código. De 2 a 8 jugadores.")+'</nav>'+
     '<p class="hint" style="text-align:center;margin-top:16px">Audio y video de <a href="https://animethemes.moe" target="_blank" rel="noopener">AnimeThemes</a></p>'}
 function screenTop(t){return '<div class="rhead" style="grid-template-columns:auto 1fr"><button class="exit" data-act="hub" aria-label="Volver al menú">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">'+t+'</b></div>'}
@@ -1858,13 +1928,14 @@ function soloHTML(){
     mediumRow()+modeRow()+wheelsRow()+
     '<button class="primary" data-act="start">Empezar</button>'+footNote()+'</section>'}
 function rankedHTML(){
-  var b=bestRanked(cfg.mode);
   return '<section class="card">'+screenTop("Ranked")+
-    '<div class="st3"><div><b>500</b><span>más populares</span></div><div><b>20</b><span>canciones</span></div><div><b>15 s</b><span>por canción</span></div></div>'+
-    mediumRow()+modeRow()+
-    '<div class="cfgsum"><span>'+(b?'Tu mejor en '+(cfg.mode==="mc"?"Opciones":"Escribir")+': '+b.s+' de 100':'Aún no tienes récord en '+(cfg.mode==="mc"?"Opciones":"Escribir"))+'</span><button class="ghost" data-act="records">Récords</button></div>'+
-    '<button class="primary" data-act="ranked">Empezar Ranked</button>'+footNote()+
-    '<p class="hint">Es la única partida que cuenta para los récords. Escribir y Opciones tienen tablas separadas.</p></section>'}
+    '<div class="rkts" role="group" aria-label="Tipo de Ranked">'+RKT.map(function(x){
+      var b=bestRanked(cfg.mode,x[0]),on=cfg.rk===x[0];
+      return '<button class="rkt" data-act="rkt" data-v="'+x[0]+'" aria-pressed="'+on+'"><b>'+x[1]+'</b><span>'+x[2]+'</span><em>'+(b?'<strong>'+b.s+'</strong> récord':'sin récord')+'</em></button>'}).join("")+'</div>'+
+    modeRow()+mediumRow()+
+    '<button class="primary" data-act="ranked">Empezar '+rkName(cfg.rk)+'</button>'+
+    '<button class="ghost" data-act="records">Ver récords</button>'+footNote()+
+    '<p class="hint">Top 500 de MyAnimeList, 20 canciones, 15 s cada una. Cada tipo tiene su tabla, y Escribir y Opciones van aparte.</p></section>'}
 /* ---------- marcador de la partida ----------
    Arriba: salir, avance de la partida (un tramo por canción, verde o rojo según el resultado) y puntos.
    En la ronda: segundos, y la escala 5-4-3-2-1 que se va gastando con el tiempo. */
@@ -1875,14 +1946,33 @@ function placeTxt(){
   if(!g.mp||mp.players.length<2)return "";
   var me=null,up=0;mp.players.forEach(function(p){if(p.id===mp.id)me=p});if(!me)return "";
   mp.players.forEach(function(p){if(p.score>me.score)up++});return (up+1)+"º"}
+function themeName(x){var m=/^(OP|ED)(\d*)$/i.exec(x||"");return m?(m[1].toUpperCase()==="OP"?"Opening":"Ending")+(m[2]?" "+m[2]:""):x||""}
+function fmtSec(t){return t.toFixed(1).replace(".",",")+" s"}
+/* Ranked: cuánto llevas por encima o por debajo de tu mejor partida, a esta misma altura. */
+function paceTxt(){
+  if(!g.ranked||!g.best)return "";
+  var k=g.results.length,b=g.best;if(!k)return "récord "+b.s;
+  var d=g.score-(b.c&&b.c.length===20?b.c[k-1]:Math.round(b.s*k/20));
+  return d?(d>0?"+":"−")+Math.abs(d)+" récord":"= récord"}
 function headRow(){
-  var n=g.queue.length,seg="",st=streak(),pl=placeTxt(),gain=g.phase==="reveal"&&g.last&&g.last.ok;
+  var n=g.queue.length,seg="",st=streak(),pl=placeTxt(),pc=paceTxt(),gain=g.phase==="reveal"&&g.last&&g.last.ok;
   for(var i=0;i<n;i++){var r=g.results[i];seg+='<i class="'+(r?(r.ok?"ok":"bad"):i===g.i?"now":"")+'"></i>'}
   return '<div class="hud"><button class="exit" data-act="quit" aria-label="Salir al menú principal">✕</button>'+
-    '<div class="hmid"><div class="hline"><b>Canción '+(g.i+1)+'<span>/'+n+'</span></b>'+
-      (g.ranked?'<em class="tag">Ranked</em>':'')+(st>=2?'<em class="tag hot">Racha '+st+'</em>':'')+'</div>'+
+    '<div class="hmid"><div class="hline"><b>'+(g.ranked?'':'Canción ')+(g.i+1)+'<span>/'+n+'</span></b>'+
+      (g.ranked?'<em class="tag">'+rkName(g.rk)+'</em>':'')+(st>=2?'<em class="tag hot">Racha '+st+'</em>':'')+'</div>'+
       '<div class="track'+(n>25?' many':'')+'" role="img" aria-label="'+g.results.filter(function(r){return r.ok}).length+' aciertos de '+g.results.length+' canciones">'+seg+'</div></div>'+
-    '<div class="hscore'+(gain?' gain':'')+'"><b>'+g.score+'</b><span id="hudPlace">'+(pl?pl+' lugar':'puntos')+'</span></div></div>'}
+    '<div class="hscore'+(gain?' gain':'')+'"><b>'+g.score+'</b><span id="hudPlace"'+(pc.charAt(0)==="+"?' class="up"':pc.charAt(0)==="−"?' class="down"':'')+'>'+(pl?pl+' lugar':pc||'puntos')+'</span></div></div>'}
+/* Aro de tiempo (modo Opciones): cinco tramos, uno por cada valor. Se vacía en el sentido del reloj. */
+var RR=86,RC=2*Math.PI*86;
+function ringHTML(){
+  var acc=0,cuts="",nums="";
+  LADDER.forEach(function(x){
+    var a=acc/100*2*Math.PI-Math.PI/2,m=(acc+x[1]/2)/100*2*Math.PI-Math.PI/2;acc+=x[1];
+    cuts+='<line x1="'+(100+76*Math.cos(a)).toFixed(1)+'" y1="'+(100+76*Math.sin(a)).toFixed(1)+'" x2="'+(100+96*Math.cos(a)).toFixed(1)+'" y2="'+(100+96*Math.sin(a)).toFixed(1)+'"/>';
+    nums+='<text class="rn'+(x[0]===5?' on':'')+'" data-p="'+x[0]+'" x="'+(100+64*Math.cos(m)).toFixed(1)+'" y="'+(100+64*Math.sin(m)+5).toFixed(1)+'">'+x[0]+'</text>'});
+  return '<div class="ring" id="ring"><svg viewBox="0 0 200 200" role="img" aria-label="Tiempo restante y puntos según la rapidez">'+
+    '<circle class="rb" cx="100" cy="100" r="86"/><circle class="re" id="ringArc" cx="100" cy="100" r="86" transform="rotate(-90 100 100)" stroke-dasharray="0 '+RC.toFixed(1)+'"/><g class="rc">'+cuts+'</g>'+nums+
+    '<text class="rs" id="timeTxt" x="100" y="112">'+g.limit+'</text><text class="rv" id="ringPts" x="100" y="134">vale 5</text></svg></div>'}
 function clockHTML(){
   return '<div class="clock" id="clock"><div class="secs"><b class="time" id="timeTxt">'+g.limit+'</b><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>'+
     '<div class="lad" role="img" aria-label="Puntos según la rapidez: de 5 a 1"><div class="lbar">'+LADDER.map(function(x){return '<i style="flex:'+x[1]+'"></i>'}).join("")+'<u id="bar"></u></div>'+
@@ -1891,32 +1981,39 @@ function roundHTML(){
   var notes='<div class="notice" id="slow" hidden><span>Conexión lenta: el tiempo se pausa mientras carga.</span><button class="ghost" data-act="refresh">↻ Recargar</button></div>'+
     '<div class="notice" id="notice" hidden><span>No se pudo reproducir la canción en este dispositivo.</span><button class="ghost" data-act="refresh">↻ Recargar</button></div>'+
     '<div class="pausebar" id="pauseMsg" hidden><span></span><button class="ghost" id="pauseForce" data-act="mpresume" hidden>Seguir</button></div>';
-  var h='<section class="card">'+headRow()+clockHTML()+(g.mp?stripHTML():'')+
-    (cfg.mode==="type"?notes:'');
+  var mc=cfg.mode==="mc",h='<section class="card">'+headRow()+(mc?(g.mp?stripHTML():'')+ringHTML():clockHTML()+(g.mp?stripHTML():'')+notes);
   var tools='<div class="tools"><button class="ghost" data-act="refresh" aria-label="Recargar la canción">↻ Recargar</button><button class="ghost" data-act="skip">No lo sé</button></div>'+(g.mp?reactsHTML():'');
   if(cfg.mode==="type"){
     h+='<div class="ansbox"><form class="ansrow" id="ansForm" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="¿De qué anime es?" aria-label="Nombre del anime" aria-controls="sugg"><button class="primary" type="submit">Enviar</button></form>'+
       '<div class="dd" id="sugg" role="listbox" hidden></div></div>'}
   else{
-    h+='<div class="opts">'+g.opts.map(function(o,i){return '<button type="button" data-act="pick" data-i="'+i+'">'+esc(o)+'</button>'}).join("")+'</div>'+notes}
+    h+='<div class="opts">'+g.opts.map(function(o,i){return '<button type="button" data-act="pick" data-i="'+i+'"><kbd>'+(i+1)+'</kbd><span>'+esc(o)+'</span></button>'}).join("")+'</div>'+notes}
+  if(!mc){var v="";for(var i=0;i<28;i++)v+='<i style="animation-delay:-'+((i*37)%100/100).toFixed(2)+'s;animation-duration:'+(0.7+(i*53)%60/100).toFixed(2)+'s"></i>';tools+='<div class="viz" aria-hidden="true">'+v+'</div>'}
   return h+tools+'</section>'}
+function verdictHTML(big){
+  var l=g.last||{ok:false,pts:0,kind:"timeout"},s=g.song,st=streak();
+  var why=l.ok?'Acertaste en '+fmtSec(l.took||0):l.kind==="timeout"?'Se acabó el tiempo':l.kind==="skip"||!g.answer?'La dejaste pasar':'Dijiste «'+esc(g.answer)+'»';
+  return '<div class="verdict '+(l.ok?'ok':'bad')+(big?' big':'')+'"><div class="vtop"><div><b>'+(l.ok?(l.pts===5?'¡Perfecto!':'¡Correcto!'):'Era esta')+'</b><span>'+why+(l.ok&&st>=3?' · racha de '+st:'')+'</span></div><strong>'+(l.ok?'+'+l.pts:'0')+'</strong></div>'+
+    '<div class="vsong"><div class="answer-title">'+esc(s.title)+'</div>'+(s.aliases&&typeof s.aliases==="string"&&big?'<p>'+esc(s.aliases)+'</p>':'')+
+    '<p>'+[esc(themeName(s.themeSlug)),s.from?'de la lista de '+esc(s.from):''].filter(Boolean).join(' · ')+'</p></div></div>'}
 function revealHTML(){
-  var l=g.last,last=g.i>=g.queue.length-1,cls=l.ok?"ok":"bad";
-  var hd=l.ok?'<b>Correcto</b><span>+'+l.pts+' puntos</span>':'<b>'+(l.kind==="timeout"?'Se acabó el tiempo':'No era esa')+'</b><span>0 puntos</span>';
-  var mine=(!l.ok&&g.answer)?'<p class="hint">Tu respuesta: '+esc(g.answer)+'</p>':'';
-  return '<section class="card">'+headRow()+'<div class="banner '+cls+'">'+hd+'</div>'+
-    '<div><div class="answer-title">'+esc(g.song.title)+'</div><p class="hint">'+(g.song.themeSlug?'Tema '+esc(g.song.themeSlug):'')+'</p>'+mine+'</div>'+
+  var last=g.i>=g.queue.length-1;
+  return '<section class="card">'+headRow()+verdictHTML(true)+
     '<p class="hint" id="lmStat" hidden></p>'+
-    '<div class="btnrow"><button class="ghost" data-act="toggle">Pausa</button><button class="primary" id="nextBtn" data-act="next"'+(!last?' disabled':'')+'>'+(last?'Ver resultado':'Siguiente en '+Math.round((cfg.medium==="lite"?LITE_MIN:REV_MIN)/1000)+' s')+'</button></div></section>'}
+    '<div class="btnrow"><button class="ghost" data-act="toggle">Pausa</button><button class="primary wait" id="nextBtn" data-act="next"'+(!last?' disabled':'')+'>'+(last?'Ver resultado':'Siguiente en '+Math.round((cfg.medium==="lite"?LITE_MIN:REV_MIN)/1000)+' s')+'</button></div></section>'}
 function endHTML(){
-  var n=g.results.length,ok=g.results.filter(function(r){return r.ok}).length;
-  var mn=cfg.mode==="mc"?"Opciones":"Escribir";
-  var rk=!g.ranked?'<p class="hint">Esta partida no cuenta para los récords: solo cuenta Ranked.</p>':g.results.length!==20?'<p class="hint">No cuenta para Ranked: solo llegaron '+g.results.length+' canciones.</p>':g.rank?(g.rank===1&&g.rankOf>1?'<p class="newrec">¡Nuevo récord Ranked ('+mn+')!</p>':'<p class="hint">Puesto '+g.rank+' de '+g.rankOf+' en tus partidas Ranked ('+mn+')</p>'):'';
-  if(LB_URL&&g.ranked&&g.gState)rk+=g.gState==="ok"?'<p class="hint">Global: puesto '+g.gRank+' de '+g.gTotal+'</p>':g.gState==="err"?'<p class="hint err">No se envió al leaderboard global ('+esc(g.gErr)+').</p>':g.gState==="sending"?'<p class="hint">Enviando al leaderboard global…</p>':'';
-  return '<section class="card"><div><div class="bignum">'+g.score+'</div><p class="hint">puntos · '+ok+' de '+n+' correctas</p>'+rk+dataNote()+'</div>'+
+  var R=g.results,n=R.length,good=R.filter(function(r){return r.ok}),ok=good.length,best=0,run=0,tt=0;
+  R.forEach(function(r){run=r.ok?run+1:0;best=Math.max(best,run)});good.forEach(function(r){tt+=r.took||0});
+  var mn=(g.ranked?rkName(g.rk)+", ":"")+(cfg.mode==="mc"?"Opciones":"Escribir"),max=n*5;
+  var rk=!g.ranked?'':n!==20?'<p class="hint">No cuenta para Ranked: solo llegaron '+n+' canciones.</p>':g.rank?(g.rank===1&&g.rankOf>1?'<p class="newrec">¡Nuevo récord en Ranked ('+mn+')!</p>':'<p class="hint">Puesto '+g.rank+' de '+g.rankOf+' en tus partidas Ranked ('+mn+')</p>'):'';
+  if(LB_URL&&g.ranked&&g.gState)rk+=g.gState==="ok"?'<p class="hint">Global: puesto '+g.gRank+' de '+g.gTotal+'</p>':g.gState==="err"?'<p class="hint err">No se envió al leaderboard global ('+esc(g.gErr)+').</p>':'<p class="hint">Enviando al leaderboard global…</p>';
+  var o=R.filter(function(r){return /^OP/i.test(r.slug)}),e=R.filter(function(r){return /^ED/i.test(r.slug)}),hit=function(l){return l.filter(function(r){return r.ok}).length+' de '+l.length};
+  return '<section class="card"><div class="endtop"><div class="bignum">'+g.score+'<small>/'+max+'</small></div><div>'+rk+(o.length&&e.length?'<p class="hint">Openings '+hit(o)+' · Endings '+hit(e)+'</p>':'')+dataNote()+'</div></div>'+
+    '<div class="track'+(n>25?' many':'')+' tall" aria-hidden="true">'+R.map(function(r){return '<i class="'+(r.ok?'ok':'bad')+'"></i>'}).join("")+'</div>'+
+    '<div class="st3"><div><b>'+ok+'/'+n+'</b><span>aciertos</span></div><div><b>'+best+'</b><span>mejor racha</span></div><div><b>'+(ok?fmtSec(tt/ok):'–')+'</b><span>por acierto</span></div></div>'+
     '<button class="primary" data-act="again">Jugar otra vez</button><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="ghost" data-act="hub">Menú principal</button><button class="ghost" data-act="records">Récords</button></div>'+
-    '<ul class="list">'+g.results.map(function(r){return '<li><span>'+esc(r.title)+'</span><span class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'✓ +'+r.pts:'✗')+'</span></li>'}).join("")+'</ul></section>'}
-function render(){renderCore();initWheels();if(!g||g.phase==="end")scheduleWarm();}
+    '<ul class="list">'+R.map(function(r){return '<li><span>'+esc(r.title)+'<small>'+[esc(themeName(r.slug)),r.ok?fmtSec(r.took||0):''].filter(Boolean).join(' · ')+'</small></span><span class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'+'+r.pts:'✗')+'</span></li>'}).join("")+'</ul></section>'}
+function render(){document.body.classList.toggle("ingame",!!(g&&/^(round|wait|reveal)$/.test(g.phase)&&view!=="records"));document.body.classList.toggle("solorev",!!(g&&g.phase==="reveal"&&!g.mp));renderCore();initWheels();if(!g||g.phase==="end")scheduleWarm();}
 function renderCore(){
   var inGame=!!(g&&(g.phase==="round"||g.phase==="reveal"||g.phase==="prep"||g.phase==="wait"));
   head.hidden=inGame;
@@ -1933,12 +2030,19 @@ function renderCore(){
   if(g&&g.phase==="round")tick()}
 
 /* ---------- eventos ---------- */
+/* Teclado: 1 a 4 para responder, Enter para la siguiente. */
+document.addEventListener("keydown",function(e){
+  if(!g||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName||""))return;
+  if(g.phase==="round"&&cfg.mode==="mc"&&/^[1-4]$/.test(e.key)&&g.opts&&g.opts[e.key-1]!==undefined){e.preventDefault();finishRound("mc",e.key-1)}
+  else if(g.phase==="reveal"&&e.key==="Enter"&&e.target.tagName!=="BUTTON"){var nb=$("#nextBtn")||$("#mpReadyBtn");if(nb&&!nb.disabled){e.preventDefault();nb.click()}}});
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;
   var a=b.getAttribute("data-act");
   if(a==="set"&&b.getAttribute("data-k")==="stt"){statTab=b.getAttribute("data-v");statArm=false;render();return}
   if(a==="set"&&b.getAttribute("data-k")==="mptab"){var pi=$("#player");if(pi){cfg.player=pi.value.trim().slice(0,20);saveCfg()}mp.tab=b.getAttribute("data-v");mp.err="";render();return}
   if(a==="set"&&b.getAttribute("data-k")==="lbt"){lbTab=b.getAttribute("data-v");clearArm=false;render();return}
+  if(a==="set"&&b.getAttribute("data-k")==="lbk"){lbType=b.getAttribute("data-v");clearArm=false;render();return}
+  if(a==="rkt"){cfg.rk=b.getAttribute("data-v");lbType="";saveCfg();render();return}
   if(a==="set"&&b.getAttribute("data-k")==="lbm"){lbMode=b.getAttribute("data-v");clearArm=false;render();return}
   if(a==="set"){var inp=$("#user");if(inp){cfg.user=inp.value.trim()}
     var k=b.getAttribute("data-k"),v=b.getAttribute("data-v");cfg[k]=(k==="mode"||k==="otype"||k==="medium"||k==="source"||k==="fame")?v:Number(v);
