@@ -69,10 +69,6 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .prep .primary,.prep .ghost{width:100%}
 .prepnum{font-family:var(--font-display);font-weight:800;font-size:64px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
 @media (max-height:700px){.opts button{min-height:46px}.card{gap:8px;padding:12px}.seg button{min-height:38px}.wrap{gap:8px}h1{font-size:21px}body{padding-top:calc(8px + env(safe-area-inset-top,0px))}.f3 select,.row input,.row select{min-height:40px}}
-.startrow{display:grid;grid-template-columns:1fr auto auto;gap:8px}
-.startrow .ghost{padding:0 14px}
-.rkbtn{border-color:var(--accent);color:var(--accent);font-weight:800}
-.startrow .ghost{min-height:54px;border-radius:15px}
 .mpcode{font-family:var(--font-display);font-weight:800;font-size:40px;letter-spacing:.12em;color:var(--accent);text-align:center;line-height:1}
 .codein{text-transform:uppercase;letter-spacing:.2em;font-weight:700;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -159,9 +155,6 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .av .emo{font-style:normal;line-height:1}
 .listrow{display:grid;grid-template-columns:auto 1fr;gap:8px;min-width:0}
 .listrow select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 6px;font-size:15px;color:var(--ink)}
-.seg.sx{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
-.seg.sx::-webkit-scrollbar{display:none}
-.seg.sx button{flex:0 0 auto;padding:0 13px}
 .striprow{display:flex;align-items:flex-start;gap:6px}
 .striprow .strip{flex:1;min-width:0}
 .pt[data-act]{cursor:pointer}
@@ -182,6 +175,14 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .chat li b{margin-right:6px}
 .chat form{display:grid;grid-template-columns:1fr auto;gap:8px}
 .chat input{min-width:0;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.modes{display:flex;flex-direction:column;gap:12px}
+.mode{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;text-align:left;min-height:104px;padding:16px 18px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line)}
+.mode svg{width:40px;height:40px;justify-self:center;color:var(--accent)}
+.mode b{display:block;font-family:var(--font-display);font-weight:800;font-size:23px;line-height:1.15}
+.mode small{display:block;font-size:14px;line-height:1.35;color:var(--muted);margin-top:4px}
+.mode.main{min-height:136px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mode.main svg{width:56px;height:56px;color:inherit}.mode.main small{color:inherit}.mode.main b{font-size:30px}
+.mode:active{transform:scale(.985)}
 .hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .hmid{display:flex;flex-direction:column;gap:7px;min-width:0}
 .hline{display:flex;align-items:center;gap:6px;font-size:15px;line-height:1;white-space:nowrap;min-width:0}
@@ -288,7 +289,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 (function(){
 "use strict";
 /* Versión de la página: si GitHub sirve una más nueva, se recarga sola (evita que alguien juegue con una copia vieja). */
-var APP_V="29";
+var APP_V="31";
 var $=function(s){return document.querySelector(s)};
 var app=$("#app"),vA=$("#vA"),vB=$("#vB"),media=vA,stage=$("#stage"),head=$("#head");
 var cfg={mode:"type",time:15,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:"",avatar:"",listSite:"anilist",listUser:""};
@@ -299,13 +300,16 @@ try{var saved=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(saved)Ob
   cfg.time=r5(cfg.time,15);cfg.rounds=r5(cfg.rounds,10);
   if(!cfg.listUser&&cfg.user){cfg.listUser=cfg.user;cfg.listSite="anilist"}})();
 function loadCfg(){try{var sv=JSON.parse(localStorage.getItem("amq_cfg_v3")||"null");if(sv)Object.keys(cfg).forEach(function(k){if(sv[k]!==undefined)cfg[k]=sv[k]})}catch(e){}}
+/* Larpers, Yaoi y Yuri eran fuentes aparte; ahora son opciones de la lista de Filtros. */
+if(/^(larpers|yaoi|yuri)$/.test(cfg.source)){cfg.genre="@"+cfg.source;cfg.source="filter"}
+function special(){return cfg.source==="filter"&&String(cfg.genre).charAt(0)==="@"?cfg.genre.slice(1):""}
 function saveCfg(){try{localStorage.setItem("amq_cfg_v3",JSON.stringify(cfg))}catch(e){}scheduleWarm()}
 /* Leaderboard compartido: pega aquí la dirección de tu Worker de Cloudflare (sin / al final). Vacío = solo récords locales. */
 var LB_URL="https://quiz-server.jabolivar4.workers.dev";
 /* Acepta la dirección aunque se pegue con "/" o "/scores" al final. */
 LB_URL=String(LB_URL).trim().replace(/\/+$/,"").replace(/\/(scores|room)(\/.*)?$/,"").replace(/\/+$/,"");
 var lbTab="local",lbMode="",rkStash=null,gl={},glMine={};
-var view="home",statTab="miss",statArm=false,ST_KEY="amq_stats_v1",lbRounds=0,clearArm=false,lastRank=0,SC_KEY="amq_ranked_v1";
+var recFrom="setup",view="home",statTab="miss",statArm=false,ST_KEY="amq_stats_v1",lbRounds=0,clearArm=false,lastRank=0,SC_KEY="amq_ranked_v1";
 var liveCol=null,songs=[],names=[],busy=false,status="",g=null,vcache=null,runId=0,listCache={};
 var SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
@@ -343,7 +347,7 @@ function cput(k,v){
 /* Al abrir la página borra lo que tenga más de 14 días. */
 setTimeout(function(){DB.then(function(db){if(!db)return;try{
   var q=db.transaction("c","readwrite").objectStore("c").openCursor();
-  q.onsuccess=function(){var c=q.result;if(!c)return;if(Date.now()-c.value.t>14*864e5)c.delete();c.continue()}}catch(e){}})},8000);
+  q.onsuccess=function(){var c=q.result;if(!c)return;if(c.key!=="cat"&&Date.now()-c.value.t>14*864e5)c.delete();c.continue()}}catch(e){}})},8000);
 function cached(k,ttl,fn){
   if(FLY.has(k))return FLY.get(k);
   var p=cget(k,ttl).then(function(v){return v||fn().then(function(x){cput(k,x);return x})});
@@ -543,8 +547,8 @@ var AL="https://graphql.anilist.co";
 var GENRES=[["Action","Acción"],["Adventure","Aventura"],["Comedy","Comedia"],["Drama","Drama"],["Ecchi","Ecchi"],["Fantasy","Fantasía"],["Horror","Terror"],["Mahou Shoujo","Mahō shōjo"],["Mecha","Mecha"],["Music","Música"],["Mystery","Misterio"],["Psychological","Psicológico"],["Romance","Romance"],["Sci-Fi","Ciencia ficción"],["Slice of Life","Recuentos de la vida"],["Sports","Deportes"],["Supernatural","Sobrenatural"],["Thriller","Suspenso"]];
 function alQuery(page,tag){
   var a=["type:ANIME","isAdult:false","format_in:[TV,TV_SHORT,MOVIE,OVA,ONA]","sort:POPULARITY_DESC"];
-  if(tag){a.push("tag_in:["+JSON.stringify(tag)+"]","minimumTagRank:60");return "query{Page(page:"+page+",perPage:50){pageInfo{total} media("+a.join(",")+"){id title{romaji english}}}}"}
-  if(cfg.genre)a.push("genre_in:["+JSON.stringify(cfg.genre)+"]");
+  if(tag)a.push("tag_in:["+JSON.stringify(tag)+"]","minimumTagRank:60");
+  else if(cfg.genre)a.push("genre_in:["+JSON.stringify(cfg.genre)+"]");
   var f=Number(cfg.from)||0,t=Number(cfg.to)||0;if(f&&t&&f>t){var x=f;f=t;t=x}
   if(f)a.push("startDate_greater:"+(f*10000-1));
   if(t)a.push("startDate_lesser:"+((t+1)*10000));
@@ -567,9 +571,9 @@ function loadFiltered(my,tag){
     first=r;
     if(!r.total||!r.media.length)throw new Error("Ningún anime coincide con esos filtros en AniList");
     var pages=Math.max(1,Math.ceil(r.total/50)),lo=1,hi=pages;
-    /* Yaoi y Yuri: los más populares de esa etiqueta, que son los que suelen estar en AnimeThemes. */
-    if(tag)hi=Math.min(pages,4);
-    if(tag){}else if(cfg.fame==="pop")hi=Math.max(1,Math.ceil(pages*0.3));
+    /* Yaoi y Yuri en Variado: los más populares de esa etiqueta, que son los que suelen estar en AnimeThemes. */
+    if(tag&&cfg.fame==="mix")hi=Math.min(pages,4);
+    else if(cfg.fame==="pop")hi=Math.max(1,Math.ceil(pages*0.3));
     else if(cfg.fame==="rare")lo=Math.min(pages,Math.max(1,Math.floor(pages*0.5)));
     var order=[];for(var p=lo;p<=hi;p++)order.push(p);shuffle(order);
     var tries=0,lastErr=null;
@@ -768,11 +772,12 @@ function pickLists(){
 function isList(){return cfg.source==="list"||cfg.source==="lists"}
 function warmKey(){return JSON.stringify([cfg.source,cfg.otype,cfg.medium,cfg.rounds,cfg.source==="filter"?[cfg.genre,cfg.from,cfg.to,cfg.fame]:0,isList()?pickLists():0])}
 function loader(my,lists){
-  return lists?loadFromLists(lists,my):cfg.source==="larpers"?loadFamous(my,"larpers"):cfg.source==="yaoi"?loadFiltered(my,"Boys' Love"):cfg.source==="yuri"?loadFiltered(my,"Yuri"):cfg.source==="filter"?(cfg.fame==="pop"?loadFamous(my):loadFiltered(my)):loadRandom(my)}
-function idleMenu(){return !busy&&!document.hidden&&(!g||g.phase==="end")&&(view==="setup"||view==="mp"&&mpOn()&&mp.host)}
+  return lists?loadFromLists(lists,my):special()==="larpers"?loadFamous(my,"larpers"):special()==="yaoi"?loadFiltered(my,"Boys' Love"):special()==="yuri"?loadFiltered(my,"Yuri"):cfg.source==="filter"?(cfg.fame==="pop"?loadFamous(my):loadFiltered(my)):loadRandom(my)}
+function idleMenu(){return !busy&&!document.hidden&&(!g||g.phase==="end")&&(view==="setup"||view==="solo"||view==="ranked"||view==="mp"&&mpOn()&&mp.host)}
 function scheduleWarm(){clearTimeout(warmT);warmT=setTimeout(doWarm,900)}
 function doWarm(){
   if(!idleMenu())return;
+  if(view==="ranked"){warmTop();return}
   if(cfg.source==="random"){
     if(warm){warm=null;runId++}
     bankOk.then(function(){
@@ -783,7 +788,7 @@ function doWarm(){
       batch(Math.min(8,Math.max(3,Math.ceil(miss/1.4))),function(n){
         var have={};bank.forEach(function(a){have[a.title.romaji]=1});
         n.forEach(function(a){if(!have[a.title.romaji])bank.push(a)})}).then(function(){
-          bankFill=false;bankSave();if(++bankTries<8)scheduleWarm()})});
+          bankFill=false;bankSave();if(++bankTries<(cfg.mode==="type"&&catState==="loading"?2:8))scheduleWarm()})});
     return}
   var k=warmKey();
   if(warm&&warm.key===k&&warm.my===runId&&Date.now()-warm.t<36e5){if(warm.done)warmTop();return}
@@ -795,7 +800,7 @@ function doWarm(){
 var bankFill=false,bankTries=0;
 /* Top 500: una página cada 2 s mientras no pasa nada más. En Ligero solo 4 por visita, para cuidar los datos. */
 function warmTop(){
-  if(topBusy||!idleMenu()||topDone>=(cfg.medium==="lite"?4:20)||stamps.length>40)return;
+  if(topBusy||!idleMenu()||(cfg.mode==="type"&&catState==="loading")||topDone>=(cfg.medium==="lite"?4:20)||stamps.length>40)return;
   topBusy=true;
   var pages=[];for(var i=1;i<=20;i++)pages.push(i);shuffle(pages);
   function next(){
@@ -824,6 +829,7 @@ function begin(ranked){
   clearTimeout(warmT);warmBad="";bankTries=0;
   /* Si el menú ya adelantó esta misma partida, se usa ese resultado. */
   var pre=!ranked&&warm&&warm.my===runId&&warm.key===warmKey()&&Date.now()-warm.t<36e5?warm:null;warm=null;
+  if(!mpOn())view=ranked?"ranked":"solo";
   busy=true;status="";rateHit=false;liteBytes=0;if(!pre)liveCol=null;var my=pre?pre.my:++runId;
   /* La búsqueda de canciones corre detrás de la pantalla de preparación. */
   g={queue:[],names:[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:true,loadedAt:0,ranked:ranked};
@@ -864,7 +870,7 @@ function loadFail(msg){
   status=msg;render()}
 function cancelLoad(){runId++;busy=false;status="";render()}
 function pauseAll(){[vA,vB].forEach(function(el){try{el.pause()}catch(e){}});document.body.classList.remove("playing")}
-function quit(){lmStop();ckStop();if(g&&g.mp){mpLeave();return}rkRestore();runId++;busy=false;if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer)}view=mpOn()?"mp":"setup";g=null;pauseAll();status="";render()}
+function quit(){lmStop();ckStop();if(g&&g.mp){mpLeave();return}rkRestore();runId++;busy=false;if(g){cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);clearInterval(g.prepTimer);clearInterval(g.revTimer)}view=mpOn()?"mp":g&&g.ranked?"ranked":"solo";g=null;pauseAll();status="";render()}
 
 /* ---------- partida ---------- */
 function prepTick(){
@@ -1290,57 +1296,106 @@ function setupEl(el){
 function updateStage(){stage.classList.toggle("off",!(g&&g.phase==="reveal"&&g.isVid))}
 
 /* ---------- sugerencias: catálogo completo de AnimeThemes ---------- */
-var catalog=[],catState="idle",catSize=100,catEng=true,catCursor=null,catPages=0,CAT_KEY="amq_catalog_v1";
-function mkEntry(r,e){return {r:r,e:e||"",nr:norm(r),ne:e?norm(e):""}}
+/* Cómo se asegura que la lista siempre tenga nombres:
+   1. Usa la lista completa guardada en el teléfono, aunque sea vieja, mientras baja la nueva por detrás.
+   2. Si todavía no está completa, además pregunta a la API por lo que se está escribiendo.
+   3. Los títulos de la partida en curso siempre están incluidos. */
+var catalog=[],catState="idle",catFresh=[],catSeen={},catSize=100,catEng=true,catCursor=null,catFails=0,catFull=false,
+  CAT_KEY="amq_catalog_v1",CAT_TTL=7*864e5;
+/* Para buscar: sin tildes ni signos, y con las vocales largas igualadas (Yuugi = Yugi, Zankyou = Zankyo). */
+function plain(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()}
+function fold(s){return s.replace(/ou|oo/g,"o").replace(/uu/g,"u").replace(/oh(?= |$)/g,"o")}
+function mkEntry(r,e){var a=fold(plain(r)),b=e&&e!==r?fold(plain(e)):"";return {r:r,e:e||"",nr:a,ne:b,sr:a.replace(/ /g,""),se:b.replace(/ /g,"")}}
 function sleep(ms){return new Promise(function(res){setTimeout(res,ms)})}
 function catHint(){
   var el=$("#cathint");if(!el)return;
-  el.textContent=cfg.mode!=="type"?"":catState==="done"?"Sugerencias: "+catalog.length+" títulos de AnimeThemes.":
-    catState==="loading"?"Cargando títulos para las sugerencias… "+catalog.length:
-    catState==="error"?"No se pudo cargar el catálogo completo; las sugerencias serán limitadas.":""}
-function loadCatCache(){
-  try{var j=JSON.parse(localStorage.getItem(CAT_KEY)||"null");
-    if(j&&j.done&&Array.isArray(j.l)&&j.l.length>50&&Date.now()-j.t<7*864e5){catalog=j.l.map(function(x){return mkEntry(x[0],x[1])});catState="done";return true}
-    if(j&&!j.done&&j.c&&Array.isArray(j.l)&&Date.now()-j.t<864e5){catalog=j.l.map(function(x){return mkEntry(x[0],x[1])});catCursor=j.c;catPages=j.p||0;catResumed=true}}catch(e){}
-  return false}
-var catResumed=false;
-function saveCatCache(){try{localStorage.setItem(CAT_KEY,JSON.stringify({t:Date.now(),done:catState==="done",c:catCursor,p:catPages,l:catalog.map(function(c){return [c.r,c.e]})}))}catch(e){}}
+  el.textContent=cfg.mode!=="type"?"":catFull?"Sugerencias: "+catalog.length+" títulos de AnimeThemes.":
+    catState==="loading"?"Cargando títulos para las sugerencias… "+catFresh.length+". Puedes jugar igual.":""}
+function setCatalog(l){catalog=l.map(function(x){return mkEntry(x[0],x[1])});catFull=true}
+function catPack(){return catFresh.map(function(c){return [c.r,c.e]})}
 function maybeCatalog(){
   if(cfg.mode!=="type"||catState!=="idle")return;
-  if(loadCatCache()){catHint();return}
-  catState="loading";catHint();catStep()}
+  catState="loading";
+  /* Copia de versiones anteriores: sirve de inmediato mientras se arma la nueva. */
+  try{var o=JSON.parse(localStorage.getItem(CAT_KEY)||"null");if(o&&o.done&&Array.isArray(o.l)&&o.l.length>50)setCatalog(o.l)}catch(e){}
+  Promise.all([cget("cat",1e12),cget("catpart",2*864e5)]).then(function(r){
+    var full=r[0],part=r[1];
+    if(full&&full.l&&full.l.length>50){setCatalog(full.l);if(Date.now()-full.at<CAT_TTL){catState="done";catHint();return}}
+    /* Descarga a medias: sigue donde quedó. */
+    if(part&&part.c&&part.l){catFresh=part.l.map(function(x){return mkEntry(x[0],x[1])});catFresh.forEach(function(c){catSeen[c.r]=1});catCursor=part.c}
+    catHint();catStep()})}
 function catStep(){
-  if(catState!=="loading")return;
-  if(busy||(warm&&!warm.done)||bankFill||(g&&g.phase==="prep")||(cfg.medium==="lite"&&g&&g.phase!=="end")||stamps.length>30)return sleep(1500).then(catStep);
+  /* Solo cede el turno mientras se busca una partida; el resto del tiempo avanza, también jugando. */
+  if(busy||(g&&g.phase==="prep"&&g.loading)||stamps.length>(!g||g.phase==="end"?68:58))return sleep(700).then(catStep);
   var q="query{animeConnection(pagination:{first:"+catSize+(catCursor?",after:"+JSON.stringify(catCursor):"")+"}){pageInfo{hasNextPage endCursor} nodes{title{romaji"+(catEng?" english":"")+"}}}}";
   return gql(q).then(function(d){
     var c=d&&d.animeConnection;if(!c||!c.nodes)throw new Error("sin datos");
-    c.nodes.forEach(function(n){var t=n&&n.title;if(t&&t.romaji)catalog.push(mkEntry(t.romaji,t.english))});
-    var pi=c.pageInfo||{};
-    catHint();
-    if(pi.hasNextPage&&pi.endCursor&&++catPages<150){catCursor=pi.endCursor;catResumed=false;if(catPages%5===0)saveCatCache();return sleep(1200).then(catStep)}
-    catState="done";saveCatCache();catHint()})
+    var before=catCursor,pi=c.pageInfo||{};catFails=0;
+    c.nodes.forEach(function(n){var t=n&&n.title;if(t&&t.romaji&&!catSeen[t.romaji]){catSeen[t.romaji]=1;catFresh.push(mkEntry(t.romaji,t.english))}});
+    if(pi.hasNextPage&&pi.endCursor&&pi.endCursor!==before){
+      catCursor=pi.endCursor;if(catFresh.length%500<catSize)cput("catpart",{l:catPack(),c:catCursor});
+      catHint();return sleep(300).then(catStep)}
+    /* Terminó: reemplaza a la anterior. */
+    catalog=catFresh;catFull=true;catState="done";
+    cput("cat",{l:catPack(),at:Date.now()});cput("catpart",{});try{localStorage.removeItem(CAT_KEY)}catch(e){}
+    catHint();scheduleWarm();var ia=$("#ans"),dd=$("#sugg");if(ia&&dd&&!dd.hidden)showDD(ia.value)})
   .catch(function(err){
-    if(err&&err.rate)return sleep(61000).then(catStep);
-    if(err&&err.net){catState="error";catHint();return}
-    if(catResumed){catResumed=false;catalog=[];catCursor=null;catPages=0;return sleep(800).then(catStep)}
-    if(catEng)catEng=false;else if(catSize>25)catSize=Math.max(25,catSize>>1);else{catState="error";catHint();return}
-    return sleep(800).then(catStep)})}
+    var m=String(err&&err.message||"");catFails++;
+    /* Un fallo de red no cambia nada: repite la misma página. Solo un rechazo de la consulta la simplifica. */
+    if(/english/i.test(m)&&catEng)catEng=false;
+    else if(/complex|deep|first|limit/i.test(m)&&catSize>25)catSize=Math.max(25,catSize>>1);
+    else if(/cursor|after/i.test(m)&&catCursor){catCursor=null;catFresh=[];catSeen={}}
+    return sleep(err&&err.rate?61000:Math.min(30000,1000*Math.pow(2,catFails))).then(catStep)})}
+
+/* Pregunta directa a la API por lo escrito, mientras la lista no esté completa. */
+var liveQ={},liveT=0,extra=[],extraSeen={};
+function liveSearch(text){
+  clearTimeout(liveT);
+  var t=String(text).trim().replace(/[%_\\]/g," ");
+  if(catFull||t.length<2||liveQ[t.toLowerCase()])return;
+  liveT=setTimeout(function(){
+    if(stamps.length>70)return;
+    var k=t.toLowerCase();liveQ[k]="busy";
+    var word=t.split(/\s+/).sort(function(a,b){return b.length-a.length})[0];
+    var ask=function(p){return gql("query{animeConnection(filter:{titleLike:"+JSON.stringify("%"+p+"%")+"},pagination:{first:50}){nodes{title{romaji"+(catEng?" english":"")+"}}}}").then(function(d){return prefixNodes(d)||[]})};
+    ask(t).then(function(n){return n.length||word===t?n:ask(word)}).then(function(n){
+      liveQ[k]="ok";
+      n.forEach(function(x){var ti=x&&x.title;if(ti&&ti.romaji&&!extraSeen[ti.romaji]){extraSeen[ti.romaji]=1;extra.push(mkEntry(ti.romaji,ti.english))}})},
+      function(){delete liveQ[k]}).then(function(){
+        var ia=$("#ans"),dd=$("#sugg");if(ia&&dd&&ia.value.trim().toLowerCase()===k&&document.activeElement===ia)showDD(ia.value,true)})},220)}
+function gameEntries(){
+  if(!g)return [];
+  if(!g.fb||g.fbN!==g.swapped){g.fbN=g.swapped;
+    g.fb=(g.names||[]).map(function(n){return mkEntry(n,"")}).concat((g.queue||[]).map(function(x){return mkEntry(x.title,String(x.aliases||""))}))}
+  return g.fb}
+/* Puntaje de un título para lo escrito: menor es mejor, -1 si no coincide. Acepta palabras sueltas en cualquier orden y sin espacios. */
+function hit(h,sq,q,toks,qs){
+  if(!h)return -1;
+  var p=h.indexOf(q);
+  if(p===0)return h===q?0:1;
+  if(p>0)return h.charAt(p-1)===" "?2:5;
+  if(toks.length>1){var hh=" "+h;if(toks.every(function(t){return hh.indexOf(" "+t)>=0}))return 3}
+  if(qs.length>3){var z=sq.indexOf(qs);if(z>=0)return z===0?4:6}
+  return -1}
+var SUG_MAX=60;
 function suggest(text){
-  var nq=norm(text);if(nq.length<2)return [];
-  var src=catalog.length?catalog:((g&&g.names)?(g.fb||(g.fb=g.names.map(function(n){return mkEntry(n,"")}))):[]);
-  var res=[];
-  for(var i=0;i<src.length;i++){
-    var c=src[i],a=c.nr.indexOf(nq),b=c.ne?c.ne.indexOf(nq):-1;
-    if(a<0&&b<0)continue;
-    var viaE=a<0,hay=viaE?c.ne:c.nr,pos=viaE?b:a;
-    res.push({c:c,e:viaE,s:pos===0?0:(hay.charAt(pos-1)===" "?1:2),l:hay.length})}
-  res.sort(function(x,y){return x.s-y.s||x.l-y.l});
-  return res.slice(0,12)}
+  var q=fold(plain(text));if(q.length<2)return [];
+  var toks=q.split(" "),qs=q.replace(/ /g,""),res=[],seen={};
+  [catalog,catFull?[]:catFresh,extra,gameEntries()].forEach(function(src){
+    for(var i=0;i<src.length;i++){
+      var c=src[i];if(seen[c.r])continue;
+      var a=hit(c.nr,c.sr,q,toks,qs),b=c.ne?hit(c.ne,c.se,q,toks,qs):-1;
+      if(a<0&&b<0)continue;
+      seen[c.r]=1;var viaE=a<0||(b>=0&&b<a);
+      res.push({c:c,e:viaE,s:viaE?b:a,l:(viaE?c.ne:c.nr).length})}});
+  res.sort(function(x,y){return x.s-y.s||x.l-y.l||(x.c.r<y.c.r?-1:1)});
+  return res.slice(0,SUG_MAX)}
 function suggHTML(text){
-  var list=suggest(text);
-  if(!list.length)return norm(text).length<2?"":'<p class="hint">Sin coincidencias</p>';
-  return list.map(function(x){return '<button type="button" class="sg" data-act="sug" data-t="'+esc(x.c.r)+'"><span>'+esc(x.c.r)+'</span>'+(x.e&&x.c.e?'<small>'+esc(x.c.e)+'</small>':'')+'</button>'}).join("")}
+  var q=plain(text);if(q.length<2)return "";
+  var list=suggest(text),wait=!catFull&&liveQ[String(text).trim().toLowerCase()]!=="ok";
+  if(!list.length)return '<p class="hint">'+(wait?"Buscando…":"Sin coincidencias")+'</p>';
+  return list.map(function(x){return '<button type="button" class="sg" data-act="sug" data-t="'+esc(x.c.r)+'"><span>'+esc(x.c.r)+'</span>'+(x.c.e&&x.c.e!==x.c.r?'<small>'+esc(x.c.e)+'</small>':'')+'</button>'}).join("")+
+    (list.length===SUG_MAX?'<p class="hint">Escribe más letras para afinar la búsqueda.</p>':'')}
 
 /* ---------- récords ---------- */
 function loadScores(){try{var a=JSON.parse(localStorage.getItem(SC_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
@@ -1348,12 +1403,10 @@ function srcLabel(){
   if(cfg.source==="lists"&&mpOn())return "Listas de los jugadores";
   if(cfg.source==="list"||cfg.source==="lists")return "Lista "+(myList()?myList().user:"");
   if(cfg.source==="filter"){
-    var gn="";GENRES.forEach(function(x){if(x[0]===cfg.genre)gn=x[1]});
+    if(special()==="larpers")return "Larpers (top 75)";
+    var gn={yaoi:"Yaoi",yuri:"Yuri"}[special()]||"";GENRES.forEach(function(x){if(x[0]===cfg.genre)gn=x[1]});
     var f=Number(cfg.from)||0,t=Number(cfg.to)||0,yr=f||t?(f||"…")+"–"+(t||"…"):"";
     return [{pop:"Famosos",mix:"Variado",rare:"Raros"}[cfg.fame]||"Filtros",gn,yr].filter(Boolean).join(" · ")}
-  if(cfg.source==="larpers")return "Larpers (top 75)";
-  if(cfg.source==="yaoi")return "Yaoi";
-  if(cfg.source==="yuri")return "Yuri";
   return "Al azar"}
 function saveScore(){
   if(!g||g.saved||!g.results.length)return;g.saved=true;
@@ -1390,7 +1443,7 @@ function recordsHTML(){
   var gs=glob?(gl[m]||{state:"loading",list:[]}):null;
   var all=glob?gs.list:loadScores().filter(function(x){return x.m===m}).slice(0,10);
   var mineD=glob?glMine[m]:(g&&g.entryD);
-  var empty=glob?(gs.state==="loading"?"Cargando…":gs.state==="err"?"No se pudo cargar el leaderboard. Revisa la conexión.":"Nadie ha jugado Ranked con "+mn+" todavía."):'Aún no tienes partidas Ranked con '+mn+'. Toca Ranked en el menú para jugar una.';
+  var empty=glob?(gs.state==="loading"?"Cargando…":gs.state==="err"?"No se pudo cargar el leaderboard. Revisa la conexión.":"Nadie ha jugado Ranked con "+mn+" todavía."):'Aún no tienes partidas Ranked con '+mn+'. Entra a Ranked en el menú para jugar una.';
   var li=all.length?all.map(function(x,i){
     return '<li'+(mineD&&mineD===x.d?' class="me"':'')+'><span class="rk">'+(i+1)+'</span><span class="who">'+avHTML({name:x.p,av:x.av},28)+'<span class="nm"><b>'+esc(x.p)+'</b><small>'+x.ok+'/20 aciertos · '+fmtDate(x.d)+'</small></span></span><span class="pt">'+x.s+'</span></li>'}).join(""):'<li><span></span><span class="hint">'+esc(empty)+'</span><span></span></li>';
   return '<section class="card"><div class="rhead" style="grid-template-columns:auto 1fr"><button class="exit" data-act="back" aria-label="Volver">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">Récords Ranked</b></div>'+
@@ -1563,7 +1616,7 @@ function mpGame(m){
   ["mode","time","otype"].forEach(function(k){if(m.cfg&&m.cfg[k]!==undefined)cfg[k]=m.cfg[k]});
   var q=m.songs.map(mpSong);
   g={mp:true,gid:m.gid,queue:q,names:m.names||[],i:-1,score:0,results:[],phase:"prep",raf:0,prepT0:performance.now(),loading:false,loadedAt:performance.now(),tap:-1,sent:{}};
-  liteBytes=0;view="mp";liteAhead();ckStart();preloadSong(q[0]);render();
+  maybeCatalog();liteBytes=0;view="mp";liteAhead();ckStart();preloadSong(q[0]);render();
   g.mpTimer=setInterval(mpTick,300)}
 function mpWant(){if(!g||!g.mp)return -1;if(g.phase==="prep")return 0;if(g.phase==="reveal"&&!g.final)return g.i+1;return -1}
 /* «Listo»: el toque desbloquea el reproductor en iOS para que la ronda pueda sonar cuando empiece. */
@@ -1657,7 +1710,7 @@ function mpLobbyHTML(){
       '<button class="primary" data-act="mpstart"'+(busy||n<1?' disabled':'')+'>'+(busy?'Buscando canciones…':n<2?'Empezar (solo tú por ahora)':'Empezar con '+n+' jugadores')+'</button>'+
       (status?'<p class="hint err">'+esc(status)+'</p>':'')}
   else if(mp.host){
-    h+='<button class="ghost" data-act="mpcfg">Listo, ocultar ajustes</button>'+row("Fuente",segScroll("source",[["random","Al azar"],["filter","Filtros"],["lists","Listas"],["larpers","Larpers"],["yaoi","Yaoi"],["yuri","Yuri"]],cfg.source==="list"?"lists":cfg.source))+
+    h+='<button class="ghost" data-act="mpcfg">Listo, ocultar ajustes</button>'+row("Fuente",seg("source",[["random","Al azar"],["filter","Filtros"],["lists","Listas"]],cfg.source==="list"?"lists":cfg.source))+
       (cfg.source==="filter"?filterRows():'')+
       (cfg.source==="lists"?'<p class="hint">'+mp.players.filter(function(p){return p.on&&p.list}).length+' de '+mp.players.filter(function(p){return p.on}).length+' jugadores agregaron su lista en la pantalla de inicio.</p>':'')+
       row("Tipo",seg("otype",[["","Todos"],["OP","Openings"],["ED","Endings"]],cfg.otype))+
@@ -1766,30 +1819,52 @@ function statsHTML(){
 
 /* ---------- vistas ---------- */
 function seg(k,opts,cur){return '<div class="seg">'+opts.map(function(o){return '<button type="button" data-act="set" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'}).join("")+'</div>'}
-function segScroll(k,opts,cur){return seg(k,opts,cur).replace('<div class="seg">','<div class="seg sx">')}
 function row(label,html){return '<div class="row"><span class="lbl">'+label+'</span>'+html+'</div>'}
 function filterRows(){
   var y=new Date().getFullYear(),yo=function(k,ph){var h='<option value="0">'+ph+'</option>';for(var i=y;i>=1970;i--)h+='<option value="'+i+'"'+(Number(cfg[k])===i?' selected':'')+'>'+i+'</option>';return '<select id="sel_'+k+'" data-cfg="'+k+'" aria-label="'+ph+'">'+h+'</select>'};
-  var gs='<select id="sel_genre" data-cfg="genre" aria-label="Género"><option value="">Género</option>'+GENRES.map(function(x){return '<option value="'+esc(x[0])+'"'+(cfg.genre===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join("")+'</select>';
+  var op=function(x){return '<option value="'+esc(x[0])+'"'+(cfg.genre===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'};
+  var gs='<select id="sel_genre" data-cfg="genre" aria-label="Género"><option value="">Género</option><optgroup label="Especiales">'+[["@larpers","Larpers (top 75)"],["@yaoi","Yaoi"],["@yuri","Yuri"]].map(op).join("")+'</optgroup><optgroup label="Géneros">'+GENRES.map(op).join("")+'</optgroup></select>';
+  if(special()==="larpers")return row("Género",gs)+'<p class="hint">Los 75 animes más populares de MyAnimeList.</p>';
   return '<div class="f3">'+gs+yo("from","Desde")+yo("to","Hasta")+'</div>'+row("Fama",seg("fame",[["pop","Famosos"],["mix","Variado"],["rare","Raros"]],cfg.fame))}
 function prepHTML(){
   return '<section class="card prep"><div class="rl"><button class="exit" data-act="quit" aria-label="Salir al menú principal">✕</button></div>'+
     '<div class="prepnum" id="prepNum">0/'+cfg.rounds+'</div><b id="prepTitle">Preparando la partida</b>'+
     '<p class="hint" id="prepMsg">Buscando canciones…</p><div class="bar" style="width:100%"><i id="prepBar" style="transform:scaleX(0)"></i></div><p class="hint" id="lmStat" hidden></p><button class="ghost" id="prepGo" data-act="prepgo" hidden></button></section>'}
+/* Menú: tres entradas separadas. Cada modo tiene su propia pantalla. */
+var ICO={play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  rank:'<path d="M4 20v-7h4.5v7zM9.75 20V5h4.5v15zM15.5 20v-10H20v10z" fill="currentColor"/>',
+  team:'<circle cx="8.5" cy="8.5" r="3.5" fill="currentColor"/><circle cx="16.5" cy="9.5" r="2.8" fill="currentColor"/><path d="M2 19c0-3.6 2.9-5.6 6.5-5.6S15 15.4 15 19zM16.3 19c0-2-.6-3.8-1.7-5 .6-.2 1.2-.3 1.900-.3 3 0 5.5 1.8 5.5 5.3z" fill="currentColor"/>'};
+function modeBtn(act,ico,cls,title,text){
+  return '<button class="mode '+cls+'" data-act="'+act+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[ico]+'</svg><span><b>'+title+'</b><small>'+text+'</small></span></button>'}
+function cfgText(){return [srcLabel(),{"":"openings y endings","OP":"openings","ED":"endings"}[cfg.otype],cfg.rounds+" canciones",cfg.time+" s"].join(" · ")}
+function bestRanked(m){var b=null;loadScores().forEach(function(x){if(x.m===m&&(!b||x.s>b.s))b=x});return b}
 function setupHTML(){
-  return '<section class="card">'+
-    row("Fuente",segScroll("source",[["random","Al azar"],["filter","Filtros"],["list","Mi lista"],["larpers","Larpers"],["yaoi","Yaoi"],["yuri","Yuri"]],cfg.source==="lists"?"list":cfg.source))+
+  var b=bestRanked(cfg.mode),mn=cfg.mode==="mc"?"Opciones":"Escribir";
+  return '<nav class="modes" aria-label="Modos de juego">'+
+    modeBtn("solo","play","main","Jugar",esc(cfgText()))+
+    modeBtn("goranked","rank","","Ranked",b?'Tu mejor: '+b.s+' puntos en '+mn:'20 canciones del top 500. Cuenta para los récords.')+
+    modeBtn("mpopen","team","","Jugar con amigos","Crea una sala o entra con un código. De 2 a 8 jugadores.")+'</nav>'+
+    '<p class="hint" style="text-align:center;margin-top:16px">Audio y video de <a href="https://animethemes.moe" target="_blank" rel="noopener">AnimeThemes</a></p>'}
+function screenTop(t){return '<div class="rhead" style="grid-template-columns:auto 1fr"><button class="exit" data-act="hub" aria-label="Volver al menú">←</button><b style="font-family:var(--font-display);font-size:20px;padding-left:10px">'+t+'</b></div>'}
+function mediumRow(){return row("Medio",seg("medium",[["audio","Audio"],["video","Video"],["lite","Ligero"]],cfg.medium))}
+function modeRow(){return row("Respuesta",seg("mode",[["type","Escribir"],["mc","Opciones"]],cfg.mode))}
+function footNote(){return (status?'<p class="hint err">'+esc(status)+'</p>':'')+(cfg.mode==="type"?'<p class="hint" id="cathint"></p>':'')}
+function soloHTML(){
+  return '<section class="card">'+screenTop("Jugar")+
+    row("Fuente",seg("source",[["random","Al azar"],["filter","Filtros"],["list","Mi lista"]],cfg.source==="lists"?"list":cfg.source))+
     (cfg.source==="filter"?filterRows():'')+
-    (cfg.source==="list"?'<p class="hint">'+(myList()?'Usa tu lista de '+(myList().site==="mal"?"MyAnimeList":"AniList")+': '+esc(myList().user)+'. Cámbiala tocando tu nombre arriba.':'Agrega tu usuario de AniList o MyAnimeList tocando tu nombre arriba.')+'</p>':'')+
+    (isList()?'<div class="cfgsum"><span>'+(myList()?(myList().site==="mal"?"MyAnimeList":"AniList")+': '+esc(myList().user):'Aún no agregaste tu lista')+'</span><button class="ghost" data-act="home">'+(myList()?'Cambiar':'Agregar')+'</button></div>':'')+
     row("Tipo",seg("otype",[["","Todos"],["OP","Openings"],["ED","Endings"]],cfg.otype))+
-    row("Medio",seg("medium",[["audio","Audio"],["video","Video"],["lite","Ligero"]],cfg.medium))+
-    row("Respuesta",seg("mode",[["type","Escribir"],["mc","Opciones"]],cfg.mode))+
-    wheelsRow()+
-    '<div class="startrow"><button class="primary" data-act="start"'+(busy?' disabled':'')+'>'+(busy?'Buscando canciones…':'Empezar')+'</button><button class="ghost rkbtn" data-act="ranked"'+(busy?' disabled':'')+'>Ranked</button><button class="ghost" data-act="mpopen">Amigos</button></div>'+
-    (busy?'<button class="ghost" data-act="cancel">Cancelar</button>':'')+
-    (status?'<p class="hint err">'+esc(status)+'</p>':'')+
-    (cfg.mode==="type"?'<p class="hint" id="cathint"></p>':'')+
-    '<p class="hint">'+(cfg.source==="list"?'Usa los animes completados, en curso y en pausa de tu lista pública. ':'')+'<b>Ranked</b>: top 500 de MyAnimeList, 20 canciones, 15 s; solo Ranked cuenta en los récords. Audio y video de <a href="https://animethemes.moe" target="_blank" rel="noopener">AnimeThemes</a>.</p></section>'}
+    mediumRow()+modeRow()+wheelsRow()+
+    '<button class="primary" data-act="start">Empezar</button>'+footNote()+'</section>'}
+function rankedHTML(){
+  var b=bestRanked(cfg.mode);
+  return '<section class="card">'+screenTop("Ranked")+
+    '<div class="st3"><div><b>500</b><span>más populares</span></div><div><b>20</b><span>canciones</span></div><div><b>15 s</b><span>por canción</span></div></div>'+
+    mediumRow()+modeRow()+
+    '<div class="cfgsum"><span>'+(b?'Tu mejor en '+(cfg.mode==="mc"?"Opciones":"Escribir")+': '+b.s+' de 100':'Aún no tienes récord en '+(cfg.mode==="mc"?"Opciones":"Escribir"))+'</span><button class="ghost" data-act="records">Récords</button></div>'+
+    '<button class="primary" data-act="ranked">Empezar Ranked</button>'+footNote()+
+    '<p class="hint">Es la única partida que cuenta para los récords. Escribir y Opciones tienen tablas separadas.</p></section>'}
 /* ---------- marcador de la partida ----------
    Arriba: salir, avance de la partida (un tramo por canción, verde o rojo según el resultado) y puntos.
    En la ronda: segundos, y la escala 5-4-3-2-1 que se va gastando con el tiempo. */
@@ -1839,9 +1914,9 @@ function endHTML(){
   var rk=!g.ranked?'<p class="hint">Esta partida no cuenta para los récords: solo cuenta Ranked.</p>':g.results.length!==20?'<p class="hint">No cuenta para Ranked: solo llegaron '+g.results.length+' canciones.</p>':g.rank?(g.rank===1&&g.rankOf>1?'<p class="newrec">¡Nuevo récord Ranked ('+mn+')!</p>':'<p class="hint">Puesto '+g.rank+' de '+g.rankOf+' en tus partidas Ranked ('+mn+')</p>'):'';
   if(LB_URL&&g.ranked&&g.gState)rk+=g.gState==="ok"?'<p class="hint">Global: puesto '+g.gRank+' de '+g.gTotal+'</p>':g.gState==="err"?'<p class="hint err">No se envió al leaderboard global ('+esc(g.gErr)+').</p>':g.gState==="sending"?'<p class="hint">Enviando al leaderboard global…</p>':'';
   return '<section class="card"><div><div class="bignum">'+g.score+'</div><p class="hint">puntos · '+ok+' de '+n+' correctas</p>'+rk+dataNote()+'</div>'+
-    '<button class="primary" data-act="again">Jugar otra vez</button><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="ghost" data-act="quit">Menú principal</button><button class="ghost" data-act="records">Récords</button></div>'+
+    '<button class="primary" data-act="again">Jugar otra vez</button><div class="btnrow" style="grid-template-columns:1fr 1fr"><button class="ghost" data-act="hub">Menú principal</button><button class="ghost" data-act="records">Récords</button></div>'+
     '<ul class="list">'+g.results.map(function(r){return '<li><span>'+esc(r.title)+'</span><span class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'✓ +'+r.pts:'✗')+'</span></li>'}).join("")+'</ul></section>'}
-function render(){renderCore();initWheels();if(!g||g.phase==="end")scheduleWarm();document.querySelectorAll(".seg.sx").forEach(function(x){var on=x.querySelector('[aria-pressed="true"]');if(on)x.scrollLeft=Math.max(0,on.offsetLeft-x.clientWidth/2+on.offsetWidth/2)})}
+function render(){renderCore();initWheels();if(!g||g.phase==="end")scheduleWarm();}
 function renderCore(){
   var inGame=!!(g&&(g.phase==="round"||g.phase==="reveal"||g.phase==="prep"||g.phase==="wait"));
   head.hidden=inGame;
@@ -1852,7 +1927,8 @@ function renderCore(){
   if(g&&g.mp){head.hidden=true;app.innerHTML=g.phase==="prep"?mpPrepHTML():g.phase==="round"?roundHTML():g.phase==="wait"?mpWaitHTML():g.phase==="reveal"?mpRevealHTML():mpEndHTML();
     updateStage();mpStatus();if(g.phase==="round")tick();return}
   if(view==="mp"&&!(g&&g.phase==="prep")){head.hidden=true;app.innerHTML=mpLobbyHTML();updateStage();mpStatus();return}
-  app.innerHTML=!g?setupHTML():g.phase==="prep"?prepHTML():g.phase==="round"?roundHTML():g.phase==="reveal"?revealHTML():g.phase==="end"?endHTML():setupHTML();
+  head.hidden=inGame||(!g&&(view==="solo"||view==="ranked"));
+  app.innerHTML=!g?(view==="solo"?soloHTML():view==="ranked"?rankedHTML():setupHTML()):g.phase==="prep"?prepHTML():g.phase==="round"?roundHTML():g.phase==="reveal"?revealHTML():g.phase==="end"?endHTML():setupHTML();
   updateStage();catHint();
   if(g&&g.phase==="round")tick()}
 
@@ -1869,6 +1945,8 @@ document.addEventListener("click",function(e){
     saveCfg();status="";render();if(k==="mode")maybeCatalog()}
   else if(a==="start")begin();
   else if(a==="ranked")begin(true);
+  else if(a==="solo"||a==="goranked"){status="";view=a==="solo"?"solo":"ranked";render()}
+  else if(a==="hub"){if(g)quit();status="";view="setup";render()}
   else if(a==="go"){var pi=$("#player"),ai=$("#avatar");if(pi)cfg.player=pi.value.trim().slice(0,20);if(ai&&(ai.value.trim()||!presetOf(cfg.avatar)))cfg.avatar=ai.value.trim();var lu=$("#listUser"),ls=$("#listSite");if(lu)cfg.listUser=lu.value.trim();if(ls)cfg.listSite=ls.value;
     if(cfg.listUser&&!myList()){alertList();return}
     if(!cfg.player)cfg.player="Jugador";saveCfg();view="setup";render();maybeCatalog()}
@@ -1892,11 +1970,11 @@ document.addEventListener("click",function(e){
   else if(a==="mpforce")mpSend({t:"force"});
   else if(a==="mpend"){g.phase="end";lmStop();ckStop();pauseAll();render()}
   else if(a==="mplobby")mpSend({t:"lobby"});
-  else if(a==="records"){lbRounds=null;clearArm=false;view="records";render()}
-  else if(a==="back"){view="setup";clearArm=false;render()}
+  else if(a==="records"){lbRounds=null;clearArm=false;recFrom=view==="ranked"&&!g?"ranked":"setup";view="records";render()}
+  else if(a==="back"){view=recFrom;recFrom="setup";clearArm=false;render()}
   else if(a==="clearrec"){if(clearArm){try{localStorage.removeItem(SC_KEY)}catch(x){}clearArm=false}else clearArm=true;render()}
   else if(a==="sug"){var ia=$("#ans");if(ia){ia.value=b.getAttribute("data-t");try{ia.focus()}catch(x){}showDD("")}}
-  else if(a==="again"){var wasRk=!!g.ranked;cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);g=null;view="setup";begin(wasRk)}
+  else if(a==="again"){var wasRk=!!g.ranked;cancelAnimationFrame(g.raf);clearTimeout(g.preTimer);g=null;begin(wasRk)}
   else if(a==="cancel")cancelLoad();
   else if(a==="quit")quit();
   else if(a==="prepgo")prepGo();
@@ -1916,17 +1994,18 @@ document.addEventListener("input",function(e){
   if(e.target.id==="avatar"){cfg.avatar=e.target.value.trim();saveCfg();var pv=$("#avPrev");if(pv)pv.innerHTML=avHTML({name:cfg.player||"?",av:cfg.avatar},+(pv.getAttribute("data-size")||44))}
   if(e.target.id==="player"){cfg.player=e.target.value.trim().slice(0,20);saveCfg()}});
 /* Lista desplegable bajo el campo; su alto se ajusta al espacio que deja el teclado. */
-function showDD(text){
+function showDD(text,keep){
+  if(!keep)liveSearch(text);
   var dd=$("#sugg");if(!dd)return;
-  var h=text?suggHTML(text):"";dd.innerHTML=h;dd.hidden=!h;dd.scrollTop=0;
+  var h=text?suggHTML(text):"";var y=keep?dd.scrollTop:0;dd.innerHTML=h;dd.hidden=!h;dd.scrollTop=y;
   if(h){var vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight,top=dd.getBoundingClientRect().top;
     dd.style.maxHeight=Math.max(140,Math.min(320,vh-top-10))+"px"}}
-if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){var dd=$("#sugg"),ia=$("#ans");if(dd&&!dd.hidden&&ia)showDD(ia.value)});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){var dd=$("#sugg"),ia=$("#ans");if(dd&&!dd.hidden&&ia)showDD(ia.value,true)});
 /* Tocar una sugerencia no debe quitar el foco (y el teclado) del campo de respuesta. */
 ["pointerdown","mousedown"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target.closest&&e.target.closest(".sg"))e.preventDefault()})});
 document.addEventListener("change",function(e){
   var ck=e.target.getAttribute&&e.target.getAttribute("data-cfg");
-  if(ck){cfg[ck]=(ck==="genre")?e.target.value:Number(e.target.value);saveCfg();return}
+  if(ck){cfg[ck]=(ck==="genre")?e.target.value:Number(e.target.value);saveCfg();if(ck==="genre")render();return}
   if(e.target.id==="user"){cfg.user=e.target.value.trim();saveCfg()}
   if(e.target.id==="listSite"){cfg.listSite=e.target.value;saveCfg()}
   if(e.target.id==="player"){cfg.player=e.target.value.trim().slice(0,20);saveCfg()}});
