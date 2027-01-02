@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#11132B">
 <title>Mi quiz de openings</title>
-<link rel="preconnect" href="https://rs.animethemes.moe" crossorigin>
+<link rel="preconnect" href="https://graphql.animethemes.moe" crossorigin>
 <link rel="preconnect" href="https://graphql.anilist.co" crossorigin>
 <link rel="dns-prefetch" href="https://a.animethemes.moe">
 <link rel="dns-prefetch" href="https://v.animethemes.moe">
@@ -225,12 +225,17 @@ h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin:0;lette
 .bignum small{font-size:22px;color:var(--muted)}
 .track.tall{height:12px}
 .list small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+@media (max-width:374px){.rkts .rkt{padding:12px 8px}.rkts .rkt b{font-size:15px}}
+.rkgo{display:flex;flex-direction:column;gap:8px}
+.rkgo button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:68px;padding:10px 16px;border-radius:15px;background:var(--accent);color:var(--accent-ink);width:100%}
+.rkgo b{display:block;font-family:var(--font-display);font-weight:800;font-size:18px;line-height:1.2}
+.rkgo small{display:block;font-size:14px}
+.rkgo em{font-style:normal;font-size:12px;text-align:center;white-space:nowrap}
+.rkgo strong{display:block;font-family:var(--font-display);font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
 .rkts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rkt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-height:128px;min-width:0}
+.rkt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-height:84px;min-width:0}
 .rkt b{font-family:var(--font-display);font-weight:800;font-size:16.5px;line-height:1.1}
 .rkt span{font-size:13px;line-height:1.25;color:var(--muted)}
-.rkt em{font-style:normal;font-size:13px;margin-top:auto;color:var(--muted)}
-.rkt strong{font-family:var(--font-display);font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
 .rkt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){.ring.hurry svg,.vtop{animation:none}.playing .viz i{animation:none;transform:scaleY(.4)}}
 .hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -340,7 +345,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 (function(){
 "use strict";
 /* Versión de la página: si GitHub sirve una más nueva, se recarga sola (evita que alguien juegue con una copia vieja). */
-var APP_V="32";
+var APP_V="34";
 var $=function(s){return document.querySelector(s)};
 var app=$("#app"),vA=$("#vA"),vB=$("#vB"),media=vA,stage=$("#stage"),head=$("#head");
 var cfg={mode:"type",time:15,rounds:10,otype:"",medium:"audio",source:"random",user:"",genre:"",from:0,to:0,fame:"mix",player:"",avatar:"",listSite:"anilist",listUser:"",rk:"MIX"};
@@ -441,7 +446,11 @@ function pickWrong(correct,pool,n){
   return out}
 
 /* ---------- AnimeThemes (GraphQL) ---------- */
-var GQL="https://rs.animethemes.moe/graphql";
+/* A finales de diciembre de 2026 la API se mudó a graphql.animethemes.moe; la dirección vieja solo redirige y el navegador
+   no sigue esa redirección. Si la primera no responde se prueba la otra, y se recuerda la que sirvió. */
+var GQLS=["https://graphql.animethemes.moe/","https://rs.animethemes.moe/graphql"],gqlI=0;
+try{var ep0=JSON.parse(localStorage.getItem("amq_ep_v1")||"null");if(ep0&&Date.now()-ep0.t<864e5&&GQLS.indexOf(ep0.u)>0)gqlI=GQLS.indexOf(ep0.u)}catch(e){}
+function setEp(i){if(gqlI===i)return;gqlI=i;try{localStorage.setItem("amq_ep_v1",JSON.stringify({u:GQLS[i],t:Date.now()}))}catch(e){}}
 /* La API devuelve los animes en orden alfabético y no tiene orden aleatorio: se piden grupos pequeños
    que empiezan por letras distintas, una consulta por letra. */
 var LETTERS={a:["aa","ab","ai","ak","an","ao","ar","as","at","az"],b:["ba","be","bi","bo","bu","bl","br"],c:["ca","ch","ci","co","cr","cu"],
@@ -470,15 +479,21 @@ function gql(q,n){
     if(e&&e.rate&&n<2){var w=e.wait||15000;slowUntil=Date.now()+w;return sleep(w).then(function(){return gql(q,n+1)})}
     throw e})}
 function rawGql(q){
-  return tfetch(GQL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:q})})
-  .catch(function(e0){if(e0&&e0.timeout)throw e0;return tfetch(GQL+"?query="+encodeURIComponent(q),{headers:{"Accept":"application/json"}}).catch(function(e){e.net=true;throw e})})
-  .then(function(r){
-    if(r.status===429){var e=new Error("demasiadas consultas");e.rate=true;var ra=Number(r.headers&&r.headers.get&&r.headers.get("Retry-After"));e.wait=ra>0?Math.min(40000,ra*1000+300):15000;throw e}
-    return r.text().then(function(t){
-      var j;try{j=JSON.parse(t)}catch(x){throw new Error("HTTP "+r.status+", respuesta no válida")}
-      if(j.errors&&j.errors.length)throw new Error(String(j.errors[0].message||"error").slice(0,110));
-      if(!r.ok)throw new Error("HTTP "+r.status);
-      return j.data})})}
+  var a=gqlI,b=1-a,post=function(i){return tfetch(GQLS[i],{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:q})}).then(readGql)};
+  return post(a).catch(function(e0){
+    /* e0.api: el servidor sí contestó (error de la consulta o límite), no hay que buscar otra dirección. */
+    if(e0&&(e0.timeout||e0.api))throw e0;
+    return post(b).then(function(d){setEp(b);return d},function(e1){
+      if(e1&&e1.api){setEp(b);throw e1}
+      if(e0.http)throw e0;
+      return tfetch(GQLS[a]+"?query="+encodeURIComponent(q),{headers:{"Accept":"application/json"}}).then(readGql).catch(function(e2){if(e2&&e2.api)throw e2;e0.net=true;throw e0})})})}
+function readGql(r){
+  if(r.status===429){var e=new Error("demasiadas consultas");e.api=e.rate=true;var ra=Number(r.headers&&r.headers.get&&r.headers.get("Retry-After"));e.wait=ra>0?Math.min(40000,ra*1000+300):15000;throw e}
+  return r.text().then(function(t){
+    var j,x;try{j=JSON.parse(t)}catch(y){}
+    if(!j||typeof j!=="object"||!(j.data||j.errors)){x=new Error("HTTP "+r.status+", respuesta no válida");x.http=true;throw x}
+    if(j.errors&&j.errors.length){x=new Error(String(j.errors[0].message||"error").slice(0,110));x.api=true;throw x}
+    return j.data})}
 function sel(v){
   var vid="link resolution"+(v.audio?" audio{link}":"");
   var vids=v.vmode==="nodes"?"videos{nodes{"+vid+"}}":"videos{"+vid+"}";
@@ -752,13 +767,19 @@ function fetchExt(ids,site){
       if(err&&!err.rate&&i<cands.length-1&&/site|enum|invalid|expected|value/i.test(err.message||""))return go(i+1);
       throw err})}
   return go(0)}
+/* La API limita el tamaño de cada consulta: se recuerda cuántos animes acepta para no repetir el rechazo. */
+var exMax=100;try{var xm=JSON.parse(localStorage.getItem("amq_exmax")||"null");if(xm&&Date.now()-xm.t<7*864e5&&xm.n>=4)exMax=xm.n}catch(e){}
+function splitExt(ids,site){
+  var h=Math.ceil(ids.length/2);
+  return Promise.all([fetchExtSite(ids.slice(0,h),site),fetchExtSite(ids.slice(h),site)]).then(function(a){return a[0].concat(a[1])})}
 function fetchExtSite(ids,site){
+  if(ids.length>exMax)return splitExt(ids,site);
   var make=function(v){return "query{filterAnimeByExternalSite(site:"+site+",id:["+ids.join(",")+"]){"+sel(v)+"}}"};
   var ex=function(d){return d?d.filterAnimeByExternalSite:undefined};
   return atQuery(make,ex).then(compact).catch(function(err){
     if(err&&!err.rate&&/complex|deep/i.test(err.message)&&ids.length>4){
-      var h=Math.ceil(ids.length/2);
-      return Promise.all([fetchExtSite(ids.slice(0,h),site),fetchExtSite(ids.slice(h),site)]).then(function(a){return a[0].concat(a[1])})}
+      exMax=Math.min(exMax,Math.ceil(ids.length/2));try{localStorage.setItem("amq_exmax",JSON.stringify({n:exMax,t:Date.now()}))}catch(e){}
+      return splitExt(ids,site)}
     throw err})}
 function fetchMAL(user){
   if(!LB_URL)return Promise.reject(new Error("MyAnimeList necesita el servidor quiz-server"));
@@ -910,7 +931,7 @@ function begin(ranked){
     if(g){clearInterval(g.prepTimer);g=null}
     if(err&&err.rate)status="AnimeThemes sigue limitando las consultas. Espera un minuto y vuelve a intentarlo.";
     else if((lists||cfg.source==="filter")&&err&&/AniList|lista|usuario|filtros|MyAnimeList/i.test(err.message||""))status=err.message+".";
-    else status="No se pudo cargar desde AnimeThemes ("+(err&&err.message?err.message:"error")+")."+(err&&err.net?" El navegador no recibió respuesta de la API.":"");
+    else status="No se pudo cargar desde AnimeThemes ("+(err&&err.message?err.message:"error")+")."+(err&&err.net?" Ninguna de sus direcciones respondió. Revisa tu conexión o inténtalo en unos minutos.":"");
     render()})}
 function gotSongs(res){
   if(!g||g.phase!=="prep")return;
@@ -1413,7 +1434,7 @@ function catStep(){
     return sleep(err&&err.rate?61000:Math.min(30000,1000*Math.pow(2,catFails))).then(catStep)})}
 
 /* Pregunta directa a la API por lo escrito, mientras la lista no esté completa. */
-var liveQ={},liveT=0,extra=[],extraSeen={};
+var liveN=50,liveQ={},liveT=0,extra=[],extraSeen={};
 function liveSearch(text){
   clearTimeout(liveT);
   var t=String(text).trim().replace(/[%_\\]/g," ");
@@ -1422,7 +1443,7 @@ function liveSearch(text){
     if(stamps.length>70)return;
     var k=t.toLowerCase();liveQ[k]="busy";
     var word=t.split(/\s+/).sort(function(a,b){return b.length-a.length})[0];
-    var ask=function(p){return gql("query{animeConnection(filter:{titleLike:"+JSON.stringify("%"+p+"%")+"},pagination:{first:50}){nodes{title{romaji"+(catEng?" english":"")+"}}}}").then(function(d){return prefixNodes(d)||[]})};
+    var ask=function(p){return gql("query{animeConnection(filter:{titleLike:"+JSON.stringify("%"+p+"%")+"},pagination:{first:"+liveN+"}){nodes{title{romaji"+(catEng?" english":"")+"}}}}").then(function(d){return prefixNodes(d)||[]},function(e){if(/complex|deep/i.test(e&&e.message||"")&&liveN>12){liveN=Math.ceil(liveN/2);return ask(p)}throw e})};
     ask(t).then(function(n){return n.length||word===t?n:ask(word)}).then(function(n){
       liveQ[k]="ok";
       n.forEach(function(x){var ti=x&&x.title;if(ti&&ti.romaji&&!extraSeen[ti.romaji]){extraSeen[ti.romaji]=1;extra.push(mkEntry(ti.romaji,ti.english))}})},
@@ -1930,12 +1951,14 @@ function soloHTML(){
 function rankedHTML(){
   return '<section class="card">'+screenTop("Ranked")+
     '<div class="rkts" role="group" aria-label="Tipo de Ranked">'+RKT.map(function(x){
-      var b=bestRanked(cfg.mode,x[0]),on=cfg.rk===x[0];
-      return '<button class="rkt" data-act="rkt" data-v="'+x[0]+'" aria-pressed="'+on+'"><b>'+x[1]+'</b><span>'+x[2]+'</span><em>'+(b?'<strong>'+b.s+'</strong> récord':'sin récord')+'</em></button>'}).join("")+'</div>'+
-    modeRow()+mediumRow()+
-    '<button class="primary" data-act="ranked">Empezar '+rkName(cfg.rk)+'</button>'+
+      var on=cfg.rk===x[0];
+      return '<button class="rkt" data-act="rkt" data-v="'+x[0]+'" aria-pressed="'+on+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'}).join("")+'</div>'+
+    mediumRow()+
+    '<div class="rkgo">'+[["mc","Ranked con opciones","Eliges entre 4 respuestas"],["type","Ranked escribiendo","Escribes el nombre del anime"]].map(function(x){
+      var b=bestRanked(x[0],cfg.rk);
+      return '<button data-act="ranked" data-m="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><em>'+(b?'<strong>'+b.s+'</strong>tu récord':'sin récord')+'</em></button>'}).join("")+'</div>'+
     '<button class="ghost" data-act="records">Ver récords</button>'+footNote()+
-    '<p class="hint">Top 500 de MyAnimeList, 20 canciones, 15 s cada una. Cada tipo tiene su tabla, y Escribir y Opciones van aparte.</p></section>'}
+    '<p class="hint">Top 500 de MyAnimeList, 20 canciones, 15 s cada una. Cada tipo tiene su tabla, y las opciones y la escritura van aparte.</p></section>'}
 /* ---------- marcador de la partida ----------
    Arriba: salir, avance de la partida (un tramo por canción, verde o rojo según el resultado) y puntos.
    En la ronda: segundos, y la escala 5-4-3-2-1 que se va gastando con el tiempo. */
@@ -2048,7 +2071,7 @@ document.addEventListener("click",function(e){
     var k=b.getAttribute("data-k"),v=b.getAttribute("data-v");cfg[k]=(k==="mode"||k==="otype"||k==="medium"||k==="source"||k==="fame")?v:Number(v);
     saveCfg();status="";render();if(k==="mode")maybeCatalog()}
   else if(a==="start")begin();
-  else if(a==="ranked")begin(true);
+  else if(a==="ranked"){var rm=b.getAttribute("data-m");if(rm&&!busy){cfg.mode=rm;lbMode="";saveCfg();maybeCatalog()}begin(true)}
   else if(a==="solo"||a==="goranked"){status="";view=a==="solo"?"solo":"ranked";render()}
   else if(a==="hub"){if(g)quit();status="";view="setup";render()}
   else if(a==="go"){var pi=$("#player"),ai=$("#avatar");if(pi)cfg.player=pi.value.trim().slice(0,20);if(ai&&(ai.value.trim()||!presetOf(cfg.avatar)))cfg.avatar=ai.value.trim();var lu=$("#listUser"),ls=$("#listSite");if(lu)cfg.listUser=lu.value.trim();if(ls)cfg.listSite=ls.value;
